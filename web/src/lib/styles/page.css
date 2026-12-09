@@ -1,0 +1,25 @@
+/*
+ * SPDX-FileCopyrightText: Copyright 2015-2025 go-swagger maintainers
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * For a standalone page only: import it there, and put class="pg-page" on the host element. On a
+ * doc site the shortcode sizes the host element instead.
+ *
+ * .pg-root is a flex column whose children set min-height: 0, so it has no height of its own. Its
+ * parent must give it one; without it, the app shrinks to its content and every pane looks empty.
+ */
+@layer pg.page {
+  html, body {
+    margin: 0;
+    height: 100%;
+  }
+
+  .pg-page {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  .pg-page > .pg-root {
+    height: 100%;
+  }
+}

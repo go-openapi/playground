@@ -1,0 +1,170 @@
+/*
+ * SPDX-FileCopyrightText: Copyright 2015-2025 go-swagger maintainers
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Base rules for the app: box sizing, fonts, focus rings, text roles and buttons. Every value comes
+ * from tokens.css, and every selector starts at .pg-root, so the host page keeps its own fonts and
+ * buttons. Most rules sit in the pg.base layer, where an unlayered page rule can override them.
+ */
+
+@layer pg.base {
+  .pg-root,
+  .pg-root *,
+  .pg-root *::before,
+  .pg-root *::after {
+    box-sizing: border-box;
+  }
+
+  .pg-root {
+    font: var(--pg-fs-md) / var(--pg-lh) var(--pg-font-ui);
+    color: var(--pg-fg);
+    background: var(--pg-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* A focus ring for keyboard focus only: :focus-visible skips a mouse click. */
+  .pg-root :focus-visible {
+    outline: 2px solid var(--pg-focus);
+    outline-offset: 1px;
+    border-radius: var(--pg-r1);
+  }
+
+  .pg-root :where(h1, h2, h3, h4, p, figure) {
+    margin: 0;
+  }
+
+  .pg-root :where(code, pre, textarea, .pg-mono) {
+    font-family: var(--pg-font-mono);
+    font-size: var(--pg-fs-md);
+    line-height: var(--pg-lh-code);
+    font-variant-ligatures: none;
+    tab-size: 4;
+  }
+
+  /* Text roles */
+
+  .pg-root .pg-muted { color: var(--pg-fg-muted); }
+  .pg-root .pg-faint { color: var(--pg-fg-faint); }
+  .pg-root .pg-error { color: var(--pg-error); }
+  .pg-root .pg-success { color: var(--pg-success); }
+
+  /* A small uppercase label for a pane header or a menu group. */
+  .pg-root .pg-label {
+    font-size: var(--pg-fs-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--pg-fg-muted);
+  }
+
+  /* A rounded badge for a count or a status word beside a label. */
+  .pg-root .pg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pg-s1);
+    padding: 0 var(--pg-s2);
+    height: 1.25rem;
+    font-size: var(--pg-fs-xs);
+    font-variant-numeric: tabular-nums;
+    color: var(--pg-fg-muted);
+    background: var(--pg-bg-inset);
+    border-radius: 999px;
+  }
+
+  .pg-root .pg-pill-success { color: var(--pg-success); background: var(--pg-success-soft); }
+  .pg-root .pg-pill-error { color: var(--pg-error); background: var(--pg-error-soft); }
+  .pg-root .pg-pill-warning { color: var(--pg-warning); background: var(--pg-warning-soft); }
+  .pg-root .pg-pill-hint { color: var(--pg-hint); background: var(--pg-hint-soft); }
+
+  /* A pane body that scrolls on its own. overscroll-behavior stops it scrolling the page. */
+  .pg-root .pg-scroll {
+    overflow: auto;
+    flex: 1;
+    min-height: 0;
+    overscroll-behavior: contain;
+  }
+
+  .pg-root .pg-scroll pre {
+    margin: 0;
+    padding: var(--pg-s3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pg-root * {
+      transition-duration: 1ms !important;
+      animation-duration: 1ms !important;
+    }
+  }
+}
+
+/*
+ * Buttons and inputs, outside any layer. The Relearn theme sets `button { padding: 0 }` unlayered,
+ * which would beat any layered rule. Unlayered here, `.pg-root :where(button)` (0,1,0) beats the bare
+ * `button` (0,0,1).
+ */
+.pg-root :where(button, .pg-btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pg-s2);
+  height: 1.85rem;
+  padding: 0 var(--pg-s3);
+  font: inherit;
+  color: var(--pg-fg);
+  background: var(--pg-bg-raised);
+  border: 1px solid var(--pg-line-strong);
+  border-radius: var(--pg-r2);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background var(--pg-transition), border-color var(--pg-transition);
+}
+
+.pg-root :where(button, .pg-btn):hover:not(:disabled) {
+  background: var(--pg-bg-hover);
+}
+
+.pg-root :where(button, .pg-btn):active:not(:disabled) {
+  background: var(--pg-bg-active);
+}
+
+.pg-root :where(button, .pg-btn):disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.pg-root .pg-btn-primary {
+  color: var(--pg-accent-fg);
+  background: var(--pg-accent);
+  border-color: transparent;
+}
+
+.pg-root .pg-btn-primary:hover:not(:disabled) {
+  background: var(--pg-accent);
+  filter: brightness(1.08);
+}
+
+/* A toolbar button with no border or background until hovered, such as the theme toggle. */
+.pg-root .pg-btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--pg-fg-muted);
+}
+
+.pg-root .pg-btn-quiet:hover:not(:disabled) {
+  color: var(--pg-fg);
+  background: var(--pg-bg-hover);
+}
+
+.pg-root :where(input[type="text"], select) {
+  height: 1.85rem;
+  padding: 0 var(--pg-s2);
+  font: inherit;
+  color: var(--pg-fg);
+  background: var(--pg-bg-raised);
+  border: 1px solid var(--pg-line-strong);
+  border-radius: var(--pg-r2);
+}
+
+.pg-root input[type="checkbox"] {
+  accent-color: var(--pg-accent);
+  margin: 0;
+}
