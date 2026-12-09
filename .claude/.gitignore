@@ -1,0 +1,7 @@
+plans/
+!skills/
+skills/.local-skills/
+commands/
+agents/
+hooks/
+settings.local.json
