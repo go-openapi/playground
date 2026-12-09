@@ -1,0 +1,1 @@
+{"runtime":{"sys":33554432,"heapAlloc":4194304,"totalAlloc":16777216,"collections":3},"timings":[{"name":"load","ms":12.5},{"name":"run","ms":0.042}]}
