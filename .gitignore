@@ -32,24 +32,14 @@ go.work.sum
 # .vscode/
 .mcp.json
 .worktrees
-go.work.sum
-internal/exportdata/exportdata.zip
 
-# stray binaries from "go build ./hack/..."
-/genexportdata
-/genspec
-/genspec-wasi
-/loader-benchmark
+# npm package under web/
+node_modules/
+web/dist/
+web/demo/dist/
+web/.svelte-kit/
 
-# and from "go build ./..." run inside a command's own module, which drops the
-# binary beside its main package rather than at the repo root
-/cmd/genspec/genspec
-/cmd/genspec-tui/genspec-tui
-/cmd/genspec-wasi/genspec-wasi
-
-# benchmark corpora: the archive is committed, the tree it unpacks to is not
-internal/benchmarks/testdata/corpus/
-
-# loader-benchmark scratch: generated version modules, built probes, raw measurements
-internal/benchmarks/loader-benchmark/.work/
-internal/benchmarks/loader-benchmark/results/
+# wasm builds of the demo command
+*.wasm
+/echoplay
+/demo/cmd/echoplay/echoplay

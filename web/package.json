@@ -1,0 +1,51 @@
+{
+  "name": "@go-openapi/playground",
+  "version": "0.0.0",
+  "description": "Building blocks for in-browser playgrounds that run a Go wasip1 command: wasm loading, WASI runs, Svelte 5 components and styles",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/go-openapi/playground.git",
+    "directory": "web"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*"
+  ],
+  "exports": {
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "vite demo",
+    "build:demo": "vite build demo",
+    "package": "svelte-package -i src/lib -o dist",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "demo:wasm": "cd .. && GOOS=wasip1 GOARCH=wasm go build -trimpath -ldflags='-s -w' -o web/demo/public/echoplay.wasm ./demo/cmd/echoplay"
+  },
+  "peerDependencies": {
+    "svelte": "^5.0.0"
+  },
+  "devDependencies": {
+    "@sveltejs/package": "^2.5.0",
+    "@sveltejs/vite-plugin-svelte": "^7.3.0",
+    "@tsconfig/svelte": "^5.0.4",
+    "@types/node": "^24.19.4",
+    "svelte": "^5.0.0",
+    "svelte-check": "^4.0.0",
+    "typescript": "^5.5.0",
+    "vite": "^8.2.1",
+    "vitest": "^4.1.10"
+  }
+}

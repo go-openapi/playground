@@ -1,0 +1,19 @@
+{
+  "extends": "@tsconfig/svelte/tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "allowJs": true,
+    "checkJs": true,
+    "isolatedModules": true,
+    "strict": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@go-openapi/playground/core": ["./src/lib/core/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.svelte", "demo/src/**/*.ts", "demo/src/**/*.svelte", "demo/vite.config.ts", "vitest.config.ts"]
+}
