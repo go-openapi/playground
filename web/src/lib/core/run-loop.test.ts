@@ -1,37 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RunLoop } from './run-loop';
-import type { Cost, Progress, Reply, WorkerMessage } from './types';
+import type { Cost, Progress, Reply } from './types';
+import { FakeWorker, fakeCost } from '../../../test/fake-worker';
 
-// FakeWorker records what the loop posts, and lets a test answer as the worker would.
-class FakeWorker {
-  onmessage: ((event: MessageEvent<WorkerMessage<string>>) => void) | null = null;
-  onerror: ((event: ErrorEvent) => void) | null = null;
-  onmessageerror: (() => void) | null = null;
-  posted: { request: unknown; transfer: Transferable[] }[] = [];
-  terminated = false;
-
-  postMessage(request: unknown, transfer: Transferable[] = []) {
-    this.posted.push({ request, transfer });
-  }
-
-  terminate() {
-    this.terminated = true;
-  }
-
-  send(message: WorkerMessage<string>) {
-    this.onmessage?.({ data: message } as MessageEvent<WorkerMessage<string>>);
-  }
-
-  reply(value: string) {
-    this.send({ kind: 'done', reply: { ok: true, value, cost } });
-  }
-
-  fail(message: string) {
-    this.onerror?.({ message, preventDefault() {} } as ErrorEvent);
-  }
-}
-
-const cost: Cost = { compileMs: 0, instantiateMs: 1, runMs: 2, wallMs: 3, memoryBytes: 4, steps: [] };
+const cost: Cost = fakeCost;
 
 function setup(options: { debounceMs?: number; transfer?: (q: number) => Transferable[] } = {}) {
   const workers: FakeWorker[] = [];

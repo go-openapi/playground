@@ -1,55 +1,37 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
-  import {
-    RunLoop, humanBytes, humanDuration,
-    type Cost, type Progress, type Reply, type TreeFile,
-  } from '@go-openapi/playground/core';
+  import { onDestroy } from 'svelte';
+  import { humanBytes, humanDuration, type TreeFile } from '@go-openapi/playground/core';
+  import { WasiSession, type MountProps } from '@go-openapi/playground/svelte';
   import type { EchoEnvelope, EchoRequest } from './echo';
 
-  // The bench for the library while the Svelte layer does not exist yet: a RunLoop driven by
-  // hand. Edit a file or the flags and echoplay runs again 700 ms later.
-  let { wasmUrl }: { wasmUrl: string } = $props();
+  // The bench for the library: a WasiSession driven by hand. Edit a file or the flags and echoplay
+  // runs again 700 ms later.
+  let { wasmUrl }: MountProps = $props();
 
   let files = $state<TreeFile[]>([
     { path: 'main.go', text: 'package main\n\nfunc main() {}\n' },
     { path: 'pkg/notes.txt', text: 'edit me' },
   ]);
   let flags = $state('');
-  let progress = $state<Progress | null>(null);
-  let result = $state<EchoEnvelope | null>(null);
-  let cost = $state<Cost | null>(null);
-  let error = $state('');
   let runs = $state(0);
 
-  const loop = new RunLoop<EchoRequest, EchoEnvelope>({
+  const session = new WasiSession<EchoRequest, EchoEnvelope>({
     spawn: () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }),
     request: () => ({
-      wasm: untrack(() => wasmUrl),
-      files: $state.snapshot(files),
+      wasm: wasmUrl ?? new URL('echoplay.wasm', location.href).href,
+      files,
       flags: flags.split(/\s+/).filter(Boolean),
     }),
-    onProgress: (p) => { progress = p; },
-    onReply: (reply: Reply<EchoEnvelope>) => {
-      runs++;
-      cost = reply.cost ?? null;
-      if (reply.ok) {
-        result = reply.value;
-        error = '';
-      } else {
-        error = reply.error;
-      }
-    },
+    keepResultOnError: true,
+    onReply: () => { runs++; },
   });
 
-  // untrack: run() calls request(), which reads files and flags. Read inside an effect, they
-  // would become its dependencies, and the first edit would dispose the loop.
-  $effect(() => {
-    untrack(() => loop.run());
+  $effect(() => session.run());
+  onDestroy(() => session.dispose());
 
-    return () => loop.dispose();
-  });
-
-  const edited = () => loop.schedule();
+  const edited = () => session.schedule();
+  const progress = $derived(session.progress);
+  const cost = $derived(session.cost);
 </script>
 
 <main>
@@ -77,12 +59,12 @@
     </p>
   {/if}
 
-  {#if error}
-    <p class="error">{error}</p>
+  {#if session.error}
+    <p class="error">{session.error}</p>
   {/if}
 
-  {#if result}
-    <pre>{JSON.stringify(result, null, 2)}</pre>
+  {#if session.result}
+    <pre>{JSON.stringify(session.result, null, 2)}</pre>
   {/if}
 </main>
 

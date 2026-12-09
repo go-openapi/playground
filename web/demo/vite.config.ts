@@ -13,6 +13,7 @@ export default defineConfig({
     alias: {
       '@go-openapi/playground/core': lib('core/index.ts'),
       '@go-openapi/playground/worker': lib('worker/index.ts'),
+      '@go-openapi/playground/svelte': lib('svelte/index.ts'),
     },
   },
   server: { port: 5180, open: false },
