@@ -1,0 +1,136 @@
+name: front-end test
+
+# The npm package under web/ is checked by a toolchain the Go workflows know nothing
+# about, so it gets its own workflow: svelte-check, vitest, the package build and the
+# demo build, on both node LTS lines.
+#
+# Node only. The demo build does not need echoplay.wasm: a missing file in
+# demo/public is copied as nothing.
+
+permissions:
+  contents: read
+
+# NOTE: no "paths" filter here, on purpose. A workflow filtered out by its paths never
+# starts, and a required check that never starts leaves the pull request waiting on
+# "Expected — waiting for status to be reported". Filtering happens in the "changes"
+# job below instead, so "front-end tests completed" reports on every run and can be
+# pinned in the branch protection rules.
+on:
+  push:
+    branches: [ "master" ]
+
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    # description: |
+    #   Is there anything here for npm to check? Fails open: anything unclear runs the
+    #   whole lane.
+    name: Changes
+    permissions:
+      contents: read
+      # A called workflow cannot hold more than its caller grants, and an omitted scope
+      # is 'none': without this the run is rejected before it starts.
+      pull-requests: read
+    uses: go-openapi/ci-workflows/.github/workflows/changed-paths.yml@c60ec6eaad77eff054015b7c774bdf6d11d35730 # v0.6.8
+    with:
+      preset: front-end
+      # The preset matches front-end files by extension anywhere in the tree. web/**
+      # adds the rest of the package (README, demo assets). The golden envelopes are
+      # written by the Go package and read by the vitest contract test, so a change
+      # there runs this lane too.
+      extra-paths: |
+        web/**
+        testdata/envelope/**
+
+  test:
+    name: test
+    needs: [ changes ]
+    if: ${{ needs.changes.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+        # On the job and not on the workflow: the gate below checks out nothing, and a
+        # working directory that does not exist fails the shell before it runs a line.
+        working-directory: web
+    strategy:
+      fail-fast: false
+      matrix:
+        # Both LTS lines. The doc build pins one of them; the other is what tells us
+        # a dependabot bump has moved the floor before the pin follows it.
+        node-version: [ '22', '24' ]
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: '1'
+          sparse-checkout: |
+            web/
+            testdata/envelope/
+      -
+        name: Set up node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      -
+        name: Install dependencies
+        # npm ci, not npm install: the lock file is what makes this reproducible, and
+        # CI is not the place to pick up a new minor.
+        run: npm ci
+      -
+        name: Type-check
+        run: npm run check
+      -
+        name: Unit tests
+        run: npm run test
+      -
+        name: Package
+        run: npm run package
+      -
+        name: Build the demo
+        run: npm run build:demo
+
+  front-end-test-complete:
+    # description: |
+    #   This is the gate pinned in the branch protection rules, so it MUST report on every
+    #   run, including the runs where everything else was skipped.
+    #
+    #   Hence "always()" — with the default condition the job would inherit the skip of its
+    #   dependencies and never report — and an assertion on the negative: fail on 'failure'
+    #   and 'cancelled', pass on 'skipped'. A job correctly skipped is then indistinguishable
+    #   from a job that had nothing to do.
+    #
+    #   "changes" belongs in "needs" too: a job skipped because ITS dependency failed reports
+    #   'skipped', so leaving the failing one out would turn the gate green over an unchecked
+    #   pull request.
+    name: front-end tests completed
+    needs: [ changes, test ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      -
+        name: Report upstream job results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          echo "::group::upstream job results"
+          printenv RESULTS
+          echo "::endgroup::"
+      -
+        name: Fail on any unsuccessful upstream job
+        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: |
+          echo "::error title=front-end-tests::at least one job failed or was cancelled"
+          exit 1
+      -
+        name: Tests completed
+        run: |
+          echo "::notice title=Success::All front-end tests passed"
