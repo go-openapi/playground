@@ -4,8 +4,8 @@ name: front-end test
 # about, so it gets its own workflow: svelte-check, vitest, the package build and the
 # demo build, on both node LTS lines.
 #
-# Node only. The demo build does not need echoplay.wasm: a missing file in
-# demo/public is copied as nothing.
+# The /worker tests run demo/cmd/echoplay compiled to wasip1, so this lane also sets
+# up Go; test/global-setup.ts builds the module before the tests.
 
 permissions:
   contents: read
@@ -46,6 +46,9 @@ jobs:
       extra-paths: |
         web/**
         testdata/envelope/**
+        envelope/**
+        demo/**
+        go.mod
 
   test:
     name: test
@@ -70,9 +73,18 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: '1'
+          # Cone mode, the default, always includes root files such as go.mod.
           sparse-checkout: |
             web/
             testdata/envelope/
+            envelope/
+            demo/
+      -
+        name: Set up go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
       -
         name: Set up node
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0

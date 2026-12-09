@@ -12,8 +12,9 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker"],
     "types": ["vite/client", "node"],
     "paths": {
-      "@go-openapi/playground/core": ["./src/lib/core/index.ts"]
+      "@go-openapi/playground/core": ["./src/lib/core/index.ts"],
+      "@go-openapi/playground/worker": ["./src/lib/worker/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "demo/src/**/*.ts", "demo/src/**/*.svelte", "demo/vite.config.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "src/**/*.svelte", "demo/src/**/*.ts", "demo/src/**/*.svelte", "demo/vite.config.ts", "vitest.config.ts"]
 }
