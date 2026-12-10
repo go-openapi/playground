@@ -1,5 +1,5 @@
-import { expectedBytes } from '../core/format';
-import type { Progress } from '../core/types';
+import { expectedBytes } from '../core/format.js';
+import type { Progress } from '../core/types.js';
 
 /** How often a fetch reports progress: every 256 KB received. */
 const reportEvery = 256 * 1024;

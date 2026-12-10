@@ -1,8 +1,8 @@
-export type { BaseEnvelope, Runtime, Timing } from './envelope';
-export { isBaseEnvelope, isRuntime, isTiming } from './envelope';
+export type { BaseEnvelope, Runtime, Timing } from './envelope.js';
+export { isBaseEnvelope, isRuntime, isTiming } from './envelope.js';
 export type {
   Cost, Phase, PhaseLabels, Progress, Reply, Severity, TreeFile, TreePayload, WorkerMessage,
-} from './types';
-export { expectedBytes, humanBytes, humanDuration } from './format';
-export { RunLoop, type RunLoopOptions } from './run-loop';
-export { TreeSync } from './tree-sync';
+} from './types.js';
+export { expectedBytes, humanBytes, humanDuration } from './format.js';
+export { RunLoop, type RunLoopOptions } from './run-loop.js';
+export { TreeSync } from './tree-sync.js';

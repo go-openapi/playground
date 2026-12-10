@@ -6,7 +6,7 @@ export default defineConfig({
   // Svelte's browser build: the server build has no mount().
   resolve: { conditions: ['browser'] },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
     globalSetup: ['./test/global-setup.ts'],
   },
 });

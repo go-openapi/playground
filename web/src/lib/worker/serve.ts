@@ -1,6 +1,6 @@
-import type { Cost, Progress, Reply, WorkerMessage } from '../core/types';
-import { runCommand, type Command, type CommandResult } from './exec';
-import { ModuleCache, type Fetch } from './modules';
+import type { Cost, Progress, Reply, WorkerMessage } from '../core/types.js';
+import { runCommand, type Command, type CommandResult } from './exec.js';
+import { ModuleCache, type Fetch } from './modules.js';
 
 /** What a handler gets besides its request. */
 export interface RunContext {

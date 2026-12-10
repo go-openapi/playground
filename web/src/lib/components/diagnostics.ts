@@ -1,4 +1,4 @@
-import type { Severity } from '../core/types';
+import type { Severity } from '../core/types.js';
 
 /**
  * DiagnosticRow is one line of DiagnosticsDrawer. Each app maps its own diagnostics to rows and

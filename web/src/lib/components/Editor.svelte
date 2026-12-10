@@ -6,7 +6,7 @@
   import {
     baseExtensions, lineOfSelection, scrollTo, setHighlight, setMarks, setSearch,
     type CursorRequest, type GutterMark, type Highlight, type Matches,
-  } from './editor';
+  } from './editor.js';
 
   // Editor is a CodeMirror view for an editable source or a read-only result. The parent owns the
   // text: onChange sends each edit up, and a new text prop replaces the document only when it

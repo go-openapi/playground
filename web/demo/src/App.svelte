@@ -9,7 +9,7 @@
     type CursorRequest, type DiagnosticRow, type GutterMark,
   } from '@go-openapi/playground/components';
   import { DiffEditor } from '@go-openapi/playground/components/diff';
-  import type { EchoEnvelope, EchoRequest } from './echo';
+  import type { EchoEnvelope, EchoRequest } from './echo.js';
 
   // The bench for the library: echoplay behind the shared components. Edit a file or an option and
   // echoplay runs again 700 ms later.

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { MountProps } from '../../src/lib/svelte/mount';
+  import type { MountProps } from '../../src/lib/svelte/mount.js';
 
   let { wasmUrl, dataset }: MountProps = $props();
 </script>

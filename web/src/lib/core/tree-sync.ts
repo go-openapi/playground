@@ -1,4 +1,4 @@
-import type { TreeFile, TreePayload } from './types';
+import type { TreeFile, TreePayload } from './types.js';
 
 /**
  * TreeSync tracks which files the worker already holds, so a rerun sends only what changed.

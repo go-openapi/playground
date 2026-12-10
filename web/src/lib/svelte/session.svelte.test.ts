@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { flushSync } from 'svelte';
 import { describe, expect, it } from 'vitest';
-import { FakeWorker, fakeCost } from '../../../test/fake-worker';
-import { WasiSession, type WasiSessionOptions } from './session.svelte';
+import { FakeWorker, fakeCost } from '../../../test/fake-worker.js';
+import { WasiSession, type WasiSessionOptions } from './session.svelte.js';
 
 type Request = { text: string; tags: string[] };
 

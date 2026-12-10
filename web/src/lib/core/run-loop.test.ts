@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { RunLoop } from './run-loop';
-import type { Cost, Progress, Reply } from './types';
-import { FakeWorker, fakeCost } from '../../../test/fake-worker';
+import { RunLoop } from './run-loop.js';
+import type { Cost, Progress, Reply } from './types.js';
+import { FakeWorker, fakeCost } from '../../../test/fake-worker.js';
 
 const cost: Cost = fakeCost;
 

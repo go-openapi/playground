@@ -1,8 +1,8 @@
 // Tooltip text for StatusBar, kept out of the component so the tests can read it.
 
-import type { BaseEnvelope } from '../core/envelope';
-import { humanBytes, humanDuration } from '../core/format';
-import type { Cost } from '../core/types';
+import type { BaseEnvelope } from '../core/envelope.js';
+import { humanBytes, humanDuration } from '../core/format.js';
+import type { Cost } from '../core/types.js';
 
 /**
  * breakdown splits the run's wall clock into its steps, one per line: compile, the app's host

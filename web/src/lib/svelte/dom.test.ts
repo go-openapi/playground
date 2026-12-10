@@ -5,7 +5,7 @@ import Consumer from '../../../test/fixtures/Consumer.svelte';
 import Probe from '../../../test/fixtures/Probe.svelte';
 import Provider from '../../../test/fixtures/Provider.svelte';
 import { mount } from 'svelte';
-import { mountAll } from './mount';
+import { mountAll } from './mount.js';
 
 afterEach(() => {
   document.body.innerHTML = '';

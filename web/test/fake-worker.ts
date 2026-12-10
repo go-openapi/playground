@@ -1,4 +1,4 @@
-import type { Cost, WorkerMessage } from '../src/lib/core/types';
+import type { Cost, WorkerMessage } from '../src/lib/core/types.js';
 
 export const fakeCost: Cost = { compileMs: 0, instantiateMs: 1, runMs: 2, wallMs: 3, memoryBytes: 4, steps: [] };
 

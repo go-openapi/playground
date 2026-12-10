@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expectedBytes, humanBytes, humanDuration } from './format';
+import { expectedBytes, humanBytes, humanDuration } from './format.js';
 
 describe('humanDuration', () => {
   it('formats as the genspec-tui status line does', () => {

@@ -8,9 +8,9 @@ import OptionsPanel from './OptionsPanel.svelte';
 import StatusBar from './StatusBar.svelte';
 import TextOption from './TextOption.svelte';
 import Toggle from './Toggle.svelte';
-import type { DiagnosticRow } from './diagnostics';
-import type { Cost, Progress } from '../core/types';
-import type { WasiSession } from '../svelte/session.svelte';
+import type { DiagnosticRow } from './diagnostics.js';
+import type { Cost, Progress } from '../core/types.js';
+import type { WasiSession } from '../svelte/session.svelte.js';
 
 const text = (html: string) => createRawSnippet(() => ({ render: () => `<span>${html}</span>` }));
 const mounted: ReturnType<typeof mount>[] = [];

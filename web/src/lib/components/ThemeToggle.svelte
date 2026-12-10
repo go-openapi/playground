@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { ThemeStore } from '../svelte/theme.svelte';
+  import type { ThemeStore } from '../svelte/theme.svelte.js';
 
   // ThemeToggle cycles the reader's choice: auto, light, dark. It draws nothing on a page that sets
   // its own mode (theme.followsSite), where the playground follows the page.

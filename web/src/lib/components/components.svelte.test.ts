@@ -8,8 +8,8 @@ import SplitPane from './SplitPane.svelte';
 import Tabs from './Tabs.svelte';
 import ThemeToggle from './ThemeToggle.svelte';
 import Toolbar from './Toolbar.svelte';
-import type { PhaseLabels, Progress } from '../core/types';
-import type { ThemeStore } from '../svelte/theme.svelte';
+import type { PhaseLabels, Progress } from '../core/types.js';
+import type { ThemeStore } from '../svelte/theme.svelte.js';
 
 const text = (html: string) => createRawSnippet(() => ({ render: () => `<span>${html}</span>` }));
 const mounted: ReturnType<typeof mount>[] = [];

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { isBaseEnvelope } from './envelope';
+import { isBaseEnvelope } from './envelope.js';
 
 // The Go tests in envelope/ write these files; see envelope_test.go.
 const golden = fileURLToPath(new URL('../../../../testdata/envelope/', import.meta.url));

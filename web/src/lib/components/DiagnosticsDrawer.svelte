@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { Severity } from '../core/types';
-  import { severities, tally, visible, type DiagnosticRow, type Shown } from './diagnostics';
+  import type { Severity } from '../core/types.js';
+  import { severities, tally, visible, type DiagnosticRow, type Shown } from './diagnostics.js';
 
   // DiagnosticsDrawer lists the last run's diagnostics under the panes. The bar shows a count per
   // severity, and each count switches its severity on and off. The list is a listbox: the arrow

@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { BaseEnvelope } from '../core/envelope';
-  import { humanBytes, humanDuration } from '../core/format';
-  import type { PhaseLabels } from '../core/types';
-  import type { WasiSession } from '../svelte/session.svelte';
-  import { breakdown, memoryDetail } from './status';
+  import type { BaseEnvelope } from '../core/envelope.js';
+  import { humanBytes, humanDuration } from '../core/format.js';
+  import type { PhaseLabels } from '../core/types.js';
+  import type { WasiSession } from '../svelte/session.svelte.js';
+  import { breakdown, memoryDetail } from './status.js';
 
   // StatusBar draws the session's state on one line: what the worker is doing, or how long the last
   // run took and how much memory it used. The tooltips split both numbers. The app's own counts go

@@ -1,4 +1,4 @@
-import type { Progress, Reply, WorkerMessage } from './types';
+import type { Progress, Reply, WorkerMessage } from './types.js';
 
 export type RunLoopOptions<Q, R> = {
   /**

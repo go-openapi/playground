@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { build, flatten, pathsToOpen, worstByFile } from './filetree';
+import { build, flatten, pathsToOpen, worstByFile } from './filetree.js';
 
 describe('build', () => {
   it('nests files under their directories', () => {

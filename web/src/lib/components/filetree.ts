@@ -2,7 +2,7 @@
 // each collapses into one row ("vendor/github.com/go-openapi/swag"), which keeps a vendored module
 // of 1,500 files readable.
 
-import type { Severity } from '../core/types';
+import type { Severity } from '../core/types.js';
 
 export type TreeNode = {
   /** What to show. A collapsed chain shows as "github.com/go-openapi/swag". */

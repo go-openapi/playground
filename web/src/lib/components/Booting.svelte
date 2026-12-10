@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { humanBytes } from '../core/format';
-  import type { PhaseLabels, Progress } from '../core/types';
+  import { humanBytes } from '../core/format.js';
+  import type { PhaseLabels, Progress } from '../core/types.js';
 
   // Booting shows the first visit's download and compile, with a progress bar, so a slow network
   // does not look like a broken page. The bar fills when the response gave a length, and sweeps

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { tally, visible, type DiagnosticRow } from './diagnostics';
-import { breakdown, memoryDetail } from './status';
-import type { Cost } from '../core/types';
+import { tally, visible, type DiagnosticRow } from './diagnostics.js';
+import { breakdown, memoryDetail } from './status.js';
+import type { Cost } from '../core/types.js';
 
 const cost: Cost = {
   compileMs: 1200,

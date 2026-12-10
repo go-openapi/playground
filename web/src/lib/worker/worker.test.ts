@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { isBaseEnvelope, type BaseEnvelope } from '../core/envelope';
-import type { Progress, WorkerMessage } from '../core/types';
-import { runCommand } from './exec';
-import { dir } from './fs';
-import { ModuleCache, type Fetch } from './modules';
-import { failure, handle, serve, type Handler, type WorkerScope } from './serve';
-import { echoplayWasm } from '../../../test/global-setup';
+import { isBaseEnvelope, type BaseEnvelope } from '../core/envelope.js';
+import type { Progress, WorkerMessage } from '../core/types.js';
+import { runCommand } from './exec.js';
+import { dir } from './fs.js';
+import { ModuleCache, type Fetch } from './modules.js';
+import { failure, handle, serve, type Handler, type WorkerScope } from './serve.js';
+import { echoplayWasm } from '../../../test/global-setup.js';
 
 // echoplay.wasm is built by test/global-setup.ts. It is served here from disk, under this URL.
 const wasmUrl = 'https://example.test/echoplay.wasm';

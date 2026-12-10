@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { use } from './shared';
+  import { use } from './shared.js';
 
   const value = use();
 </script>

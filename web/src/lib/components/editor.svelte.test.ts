@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EditorView } from '@codemirror/view';
 import type { Extension } from '@codemirror/state';
 import Editor from './Editor.svelte';
-import type { CursorRequest, GutterMark, Highlight } from './editor';
+import type { CursorRequest, GutterMark, Highlight } from './editor.js';
 
 type Props = {
   text: string;

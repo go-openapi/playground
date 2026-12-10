@@ -1,6 +1,6 @@
 import { untrack } from 'svelte';
-import { RunLoop } from '../core/run-loop';
-import type { Cost, Progress, Reply } from '../core/types';
+import { RunLoop } from '../core/run-loop.js';
+import type { Cost, Progress, Reply } from '../core/types.js';
 
 export type WasiSessionOptions<Q, R> = {
   /** Creates the worker. Write the constructor in the app's module: see RunLoopOptions.spawn. */

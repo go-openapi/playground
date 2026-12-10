@@ -1,6 +1,6 @@
 <script lang="ts">
-  import type { Severity } from '../core/types';
-  import { build, flatten, pathsToOpen } from './filetree';
+  import type { Severity } from '../core/types.js';
+  import { build, flatten, pathsToOpen } from './filetree.js';
 
   // FileTree lists paths as a tree. The arrow keys move (Right opens a directory, Left closes it),
   // Enter or a click picks a file, and marks put a severity dot beside a file. Directories start

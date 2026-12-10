@@ -1,6 +1,6 @@
 // Types shared by the page, the worker and the components.
 
-import type { Timing } from './envelope';
+import type { Timing } from './envelope.js';
 
 /** How serious a diagnostic is. Gutter marks, the drawer filter and the colours key on it. */
 export type Severity = 'error' | 'warning' | 'hint';

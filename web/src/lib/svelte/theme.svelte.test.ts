@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createTheme, hostScheme, noSite, type Site, type Theme } from './theme.svelte';
+import { createTheme, hostScheme, noSite, type Site, type Theme } from './theme.svelte.js';
 
 // The store reads matchMedia and localStorage when it is created, so each test sets them first.
 function world({ dark = false, saved = null as string | null } = {}) {

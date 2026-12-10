@@ -1,5 +1,5 @@
 import { Directory, File, PreopenDirectory, type Inode } from '@bjorn3/browser_wasi_shim';
-import type { TreeFile, TreePayload } from '../core/types';
+import type { TreeFile, TreePayload } from '../core/types.js';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

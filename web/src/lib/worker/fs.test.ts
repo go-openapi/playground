@@ -1,6 +1,6 @@
 import { Directory, File } from '@bjorn3/browser_wasi_shim';
 import { describe, expect, it } from 'vitest';
-import { EncodedTree, dir, readBack } from './fs';
+import { EncodedTree, dir, readBack } from './fs.js';
 
 const f = (path: string, text: string) => ({ path, text });
 

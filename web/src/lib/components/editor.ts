@@ -8,7 +8,7 @@ import {
 import { EditorState, StateEffect, StateField, RangeSet } from '@codemirror/state';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-import type { Severity } from '../core/types';
+import type { Severity } from '../core/types.js';
 
 // ---- a highlighted line range --------------------------------------------
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TreeSync } from './tree-sync';
+import { TreeSync } from './tree-sync.js';
 
 const f = (path: string, text: string) => ({ path, text });
 
