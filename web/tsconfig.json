@@ -20,5 +20,5 @@
       "@go-openapi/playground/vite": ["./src/lib/vite/index.ts"]
     }
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "test/**/*.svelte", "src/**/*.svelte", "demo/src/**/*.ts", "demo/src/**/*.svelte", "demo/vite.config.ts", "vitest.config.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts", "test/**/*.svelte", "src/**/*.svelte", "demo/src/**/*.ts", "demo/src/**/*.svelte", "demo/vite.config.ts", "demo/aliases.ts", "vitest.config.ts"]
 }

@@ -38,6 +38,9 @@ node_modules/
 web/dist/
 web/demo/dist/
 web/.svelte-kit/
+# failure screenshots of the browser tests
+web/.vitest-attachments/
+__screenshots__/
 
 # wasm builds of the demo command
 *.wasm

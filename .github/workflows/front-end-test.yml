@@ -101,7 +101,12 @@ jobs:
         name: Type-check
         run: npm run check
       -
-        name: Unit tests
+        name: Install Chromium
+        # The "browser" vitest project runs the demo in Playwright's headless Chromium.
+        # --with-deps installs the system libraries it needs on the runner.
+        run: npx playwright install --with-deps --only-shell chromium
+      -
+        name: Tests
         run: npm run test
       -
         name: Package
