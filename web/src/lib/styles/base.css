@@ -98,6 +98,32 @@
 }
 
 /*
+ * Host-theme guard, outside any layer. A doc theme styles bare elements without a layer: Relearn
+ * makes labels bold with a bottom margin, headings uppercase in its own font, and gives select a
+ * margin. An unlayered rule beats every layered one, so those rules would beat pg.base.
+ * `all: revert-layer` here drops every unlayered declaration of lower or equal specificity that
+ * comes earlier, so the theme's bare `label` (0,0,1) gives way, and the layered rules apply again.
+ *
+ * It must come before the button and input rules below: they have the same specificity and win by
+ * coming later. Component styles carry a scoping class and win too.
+ *
+ * Form controls get a second rule at (0,1,1): Relearn styles `input[type='text']` (0,1,1), which
+ * beats the first. Equal specificity, and this stylesheet loads after the theme's, so it wins.
+ * Import the library's stylesheets before the app's components, so that a component's own
+ * `input.svelte-…` rule (0,1,1) comes after this one.
+ */
+.pg-root :where(button, input, select, textarea, label, fieldset, legend, h1, h2, h3, h4, h5, h6, p, ul, ol, li, a,
+  code, pre, kbd, hgroup, details, summary, table, th, td) {
+  all: revert-layer;
+}
+
+.pg-root input,
+.pg-root select,
+.pg-root textarea {
+  all: revert-layer;
+}
+
+/*
  * Buttons and inputs, outside any layer. The Relearn theme sets `button { padding: 0 }` unlayered,
  * which would beat any layered rule. Unlayered here, `.pg-root :where(button)` (0,1,0) beats the bare
  * `button` (0,0,1).
@@ -154,7 +180,8 @@
   background: var(--pg-bg-hover);
 }
 
-.pg-root :where(input[type="text"], select) {
+.pg-root input[type="text"],
+.pg-root select {
   height: 1.85rem;
   padding: 0 var(--pg-s2);
   font: inherit;

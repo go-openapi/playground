@@ -51,9 +51,19 @@ describe('base.css and page.css', () => {
 
   it('keeps buttons and inputs outside any layer, where Relearn cannot reset them', () => {
     // Relearn sets `button { padding: 0 }` unlayered, which beats every layered rule.
-    const layered = base.slice(0, base.lastIndexOf('}', base.indexOf('Buttons and inputs, outside any layer')));
+    const layered = base.slice(0, base.lastIndexOf('}', base.indexOf('Host-theme guard')));
 
     expect(layered).not.toMatch(/:where\(button/);
     expect(base).toMatch(/\n\.pg-root :where\(button, \.pg-btn\) \{/);
+  });
+
+  it('puts the host-theme guard outside any layer, before the button and input rules', () => {
+    // The guard and the button rule share specificity (0,1,0): the later one wins.
+    const guard = base.indexOf('all: revert-layer;');
+    const layersEnd = base.lastIndexOf('}', base.indexOf('Host-theme guard'));
+
+    expect(guard).toBeGreaterThan(layersEnd);
+    expect(guard).toBeLessThan(base.indexOf('\n.pg-root :where(button, .pg-btn) {'));
+    expect(guard).toBeLessThan(base.indexOf('\n.pg-root input[type="text"],\n.pg-root select {'));
   });
 });
