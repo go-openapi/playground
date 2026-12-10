@@ -4,19 +4,39 @@
   import { humanBytes, humanDuration, type TreeFile } from '@go-openapi/playground/core';
   import { WasiSession, createTheme, type MountProps } from '@go-openapi/playground/svelte';
   import {
-    Booting, Editor, Help, Notice, SplitPane, Tabs, ThemeToggle, Toolbar,
+    Booting, Editor, Examples, FileTree, Help, Notice, SplitPane, Tabs, ThemeToggle, Toolbar,
     type GutterMark,
   } from '@go-openapi/playground/components';
+  import { DiffEditor } from '@go-openapi/playground/components/diff';
   import type { EchoEnvelope, EchoRequest } from './echo';
 
   // The bench for the library: echoplay behind the shared components. Edit a file or the flags and
   // echoplay runs again 700 ms later.
   let { wasmUrl }: MountProps = $props();
 
-  let files = $state<TreeFile[]>([
-    { path: 'main.go', text: 'package main\n\nfunc main() {}\n' },
-    { path: 'pkg/notes.txt', text: 'edit me' },
-  ]);
+  const examples: Record<string, { label: string; group: string; description: string; files: TreeFile[] }> = {
+    hello: {
+      label: 'Hello', group: 'Small', description: 'one Go file and a note',
+      files: [
+        { path: 'main.go', text: 'package main\n\nfunc main() {}\n' },
+        { path: 'pkg/notes.txt', text: 'edit me' },
+      ],
+    },
+    module: {
+      label: 'Module', group: 'Larger', description: 'a module with a vendored dependency',
+      files: [
+        { path: 'go.mod', text: 'module example.com/m\n\ngo 1.26\n' },
+        { path: 'cmd/m/main.go', text: 'package main\n\nimport "example.com/m/pkg/a"\n\nfunc main() { a.Run() }\n' },
+        { path: 'pkg/a/a.go', text: 'package a\n\nfunc Run() {}\n' },
+        { path: 'vendor/github.com/x/y/y.go', text: 'package y\n' },
+      ],
+    },
+  };
+  const entries = Object.entries(examples).map(([id, e]) => ({ id, label: e.label, group: e.group, description: e.description }));
+
+  let example = $state<string | null>('hello');
+  let files = $state<TreeFile[]>(structuredClone(examples.hello.files));
+  let view = $state('result');
   let flags = $state('');
   let active = $state('main.go');
   let showNotice = $state(true);
@@ -35,7 +55,20 @@
   onDestroy(() => session.dispose());
 
   const theme = createTheme({ storageKey: 'echoplay-theme' });
-  const file = $derived(files.find((f) => f.path === active)!);
+  const file = $derived(files.find((f) => f.path === active) ?? files[0]);
+  const original = $derived(example ? examples[example].files.find((f) => f.path === file.path)?.text ?? '' : '');
+  // A hint on each file whose line count echoplay reported as odd, to show FileTree's marks.
+  const fileMarks = $derived(new Map((session.result?.files ?? [])
+    .filter((f) => f.lines % 2 === 1)
+    .map((f) => [f.path, 'hint' as const])));
+
+  function open(id: string) {
+    example = id;
+    files = structuredClone(examples[id].files);
+    active = files[0].path;
+    session.clear();
+    session.run();
+  }
   const tabs = $derived(files.map((f) => {
     const lines = session.result?.files.find((r) => r.path === f.path)?.lines;
 
@@ -60,6 +93,7 @@
       <input type="text" bind:value={flags} oninput={() => session.schedule()} placeholder="flags: -fail, -sleep 2s" aria-label="Flags" />
     {/snippet}
     {#snippet end()}
+      <Examples {entries} current={example} onOpen={open} />
       <Help title="The echoplay demo">
         <p class="prose">echoplay lists the files it is given, with their sizes. Press <kbd>Run</kbd> or edit a file.</p>
       </Help>
@@ -74,12 +108,18 @@
 
   <SplitPane startLabel="the files">
     {#snippet start()}
-      <div class="pane">
-        <Tabs {tabs} bind:active label="Files" idPrefix="echoplay" />
-        <div class="body" role="tabpanel" id="echoplay-panel-{active}" aria-labelledby="echoplay-tab-{active}">
-          {#key active}
-            <Editor text={file.text} language={go()} label={file.path} {marks} onChange={edit} />
-          {/key}
+      <div class="files">
+        <div class="tree">
+          <FileTree paths={files.map((f) => f.path)} selected={file.path} marks={fileMarks}
+            folded={(d) => d.startsWith('vendor')} onPick={(p) => (active = p)} />
+        </div>
+        <div class="pane">
+          <Tabs {tabs} bind:active label="Files" idPrefix="echoplay" />
+          <div class="body" role="tabpanel" id="echoplay-panel-{file.path}" aria-labelledby="echoplay-tab-{file.path}">
+            {#key file.path}
+              <Editor text={file.text} language={go()} label={file.path} {marks} onChange={edit} />
+            {/key}
+          </div>
         </div>
       </div>
     {/snippet}
@@ -90,10 +130,20 @@
             echoplay, compiled to WebAssembly. Your browser caches it after the first visit.
           </Booting>
         {:else}
-          {#if session.error}<p class="pg-error message">{session.error}</p>{/if}
-          <div class="pg-scroll">
-            {#if session.result}<pre>{JSON.stringify(session.result, null, 2)}</pre>{/if}
-          </div>
+          <Tabs tabs={[{ id: 'result', label: 'Result' }, { id: 'diff', label: `Diff of ${file.path}` }]}
+            bind:active={view} label="Output" idPrefix="echoplay-out" />
+          {#if view === 'diff'}
+            <div class="body">
+              {#key `${file.path} ${original}`}
+                <DiffEditor text={file.text} {original} language={go()} readonly label="Diff of {file.path}" />
+              {/key}
+            </div>
+          {:else}
+            {#if session.error}<p class="pg-error message">{session.error}</p>{/if}
+            <div class="pg-scroll">
+              {#if session.result}<pre>{JSON.stringify(session.result, null, 2)}</pre>{/if}
+            </div>
+          {/if}
         {/if}
       </div>
     {/snippet}
@@ -111,7 +161,9 @@
 
 <style>
   .shell { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
-  .pane { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+  .pane { display: flex; flex-direction: column; flex: 1; height: 100%; min-height: 0; min-width: 0; }
+  .files { display: flex; height: 100%; min-height: 0; }
+  .tree { display: flex; flex-direction: column; width: 12rem; flex: none; border-right: 1px solid var(--pg-line); }
   .body { display: flex; flex: 1; min-height: 0; }
   .message { padding: var(--pg-s2) var(--pg-s3); border-bottom: 1px solid var(--pg-line); }
   .status {

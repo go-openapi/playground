@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, untrack } from 'svelte';
   import { EditorView, keymap } from '@codemirror/view';
   import { EditorState, Compartment, type Extension } from '@codemirror/state';
   import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
@@ -24,6 +24,7 @@
     onChange,
     onCursorLine,
     label,
+    extensions = [],
   }: {
     text: string;
     language: Extension;
@@ -41,6 +42,8 @@
     onChange?: (text: string) => void;
     onCursorLine?: (line: number) => void;
     label: string;
+    /** More CodeMirror extensions, read once when the view is built. DiffEditor passes its merge view here. */
+    extensions?: Extension[];
   } = $props();
 
   let host: HTMLDivElement;
@@ -63,6 +66,7 @@
           EditorState.readOnly.of(readonly),
           EditorView.contentAttributes.of({ 'aria-label': label }),
           ...baseExtensions,
+          ...untrack(() => extensions),
           EditorView.updateListener.of((update) => {
             if (update.docChanged && !readonly) {
               onChange?.(update.state.doc.toString());

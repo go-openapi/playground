@@ -15,6 +15,7 @@ export default defineConfig({
       '@go-openapi/playground/worker': lib('worker/index.ts'),
       '@go-openapi/playground/svelte': lib('svelte/index.ts'),
       '@go-openapi/playground/styles': lib('styles'),
+      '@go-openapi/playground/components/diff': lib('components/diff/index.ts'),
       '@go-openapi/playground/components': lib('components/index.ts'),
     },
   },
