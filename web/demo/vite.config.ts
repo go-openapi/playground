@@ -15,6 +15,7 @@ export default defineConfig({
       '@go-openapi/playground/worker': lib('worker/index.ts'),
       '@go-openapi/playground/svelte': lib('svelte/index.ts'),
       '@go-openapi/playground/styles': lib('styles'),
+      '@go-openapi/playground/components': lib('components/index.ts'),
     },
   },
   server: { port: 5180, open: false },

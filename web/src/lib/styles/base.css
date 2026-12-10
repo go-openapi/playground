@@ -164,6 +164,37 @@
   border-radius: var(--pg-r2);
 }
 
+/* A toggle button while it is on: aria-pressed or role="radio" with aria-checked carries the state. */
+.pg-root .pg-on {
+  color: var(--pg-accent);
+  border-color: var(--pg-accent);
+  background: var(--pg-accent-soft);
+}
+
+/* Buttons joined into one row, such as a choice of actions. */
+.pg-root .pg-segmented {
+  display: flex;
+}
+
+.pg-root .pg-segmented > :where(button, .pg-btn) {
+  position: relative;
+  margin-left: -1px;
+  border-radius: 0;
+}
+
+.pg-root .pg-segmented > :where(button, .pg-btn):first-child {
+  margin-left: 0;
+  border-radius: var(--pg-r1) 0 0 var(--pg-r1);
+}
+
+.pg-root .pg-segmented > :where(button, .pg-btn):last-child {
+  border-radius: 0 var(--pg-r1) var(--pg-r1) 0;
+}
+
+.pg-root .pg-segmented > .pg-on {
+  z-index: 1;
+}
+
 .pg-root input[type="checkbox"] {
   accent-color: var(--pg-accent);
   margin: 0;

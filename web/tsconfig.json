@@ -14,7 +14,8 @@
     "paths": {
       "@go-openapi/playground/core": ["./src/lib/core/index.ts"],
       "@go-openapi/playground/worker": ["./src/lib/worker/index.ts"],
-      "@go-openapi/playground/svelte": ["./src/lib/svelte/index.ts"]
+      "@go-openapi/playground/svelte": ["./src/lib/svelte/index.ts"],
+      "@go-openapi/playground/components": ["./src/lib/components/index.ts"]
     }
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "test/**/*.svelte", "src/**/*.svelte", "demo/src/**/*.ts", "demo/src/**/*.svelte", "demo/vite.config.ts", "vitest.config.ts"]
