@@ -1,16 +1,17 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
   import { go } from '@codemirror/lang-go';
-  import { humanBytes, humanDuration, type TreeFile } from '@go-openapi/playground/core';
+  import type { TreeFile } from '@go-openapi/playground/core';
   import { WasiSession, createTheme, type MountProps } from '@go-openapi/playground/svelte';
   import {
-    Booting, Editor, Examples, FileTree, Help, Notice, SplitPane, Tabs, ThemeToggle, Toolbar,
-    type GutterMark,
+    Booting, ChoiceOption, DiagnosticsDrawer, Editor, Examples, FileTree, Help, Notice, OptionGroup, OptionsPanel,
+    SplitPane, StatusBar, Tabs, TextOption, ThemeToggle, Toggle, Toolbar,
+    type CursorRequest, type DiagnosticRow, type GutterMark,
   } from '@go-openapi/playground/components';
   import { DiffEditor } from '@go-openapi/playground/components/diff';
   import type { EchoEnvelope, EchoRequest } from './echo';
 
-  // The bench for the library: echoplay behind the shared components. Edit a file or the flags and
+  // The bench for the library: echoplay behind the shared components. Edit a file or an option and
   // echoplay runs again 700 ms later.
   let { wasmUrl }: MountProps = $props();
 
@@ -37,7 +38,14 @@
   let example = $state<string | null>('hello');
   let files = $state<TreeFile[]>(structuredClone(examples.hello.files));
   let view = $state('result');
-  let flags = $state('');
+  let options = $state({ fail: false, truncate: false, sleep: '', alloc: '0' });
+  let showOptions = $state(false);
+  const flags = $derived([
+    ...(options.fail ? ['-fail'] : []),
+    ...(options.truncate ? ['-truncate'] : []),
+    ...(options.sleep ? ['-sleep', options.sleep] : []),
+    ...(options.alloc !== '0' ? ['-alloc', options.alloc] : []),
+  ]);
   let active = $state('main.go');
   let showNotice = $state(true);
 
@@ -46,7 +54,7 @@
     request: () => ({
       wasm: wasmUrl ?? new URL('echoplay.wasm', location.href).href,
       files,
-      flags: flags.split(/\s+/).filter(Boolean),
+      flags,
     }),
     keepResultOnError: true,
   });
@@ -81,6 +89,31 @@
     return lines ? [{ line: lines, severity: 'hint', title: `echoplay counted ${lines} lines` }] : [];
   });
 
+  // Diagnostics to show the drawer: a hint per file with an odd line count, and an error when the
+  // run failed.
+  const rows = $derived.by((): DiagnosticRow[] => {
+    const odd = (session.result?.files ?? []).filter((f) => f.lines % 2 === 1).map((f) => ({
+      severity: 'hint' as const,
+      message: `${f.lines} lines, an odd count`,
+      location: `${f.path}:${f.lines}`,
+      code: 'odd',
+      key: f.path,
+      data: f,
+    }));
+
+    return session.error ? [{ severity: 'error', message: session.error, code: 'run', key: 'run' }, ...odd] : odd;
+  });
+
+  let cursorTo = $state<CursorRequest | undefined>();
+  let nonce = 0;
+  function reveal(row: DiagnosticRow) {
+    const f = row.data as { path: string; lines: number } | undefined;
+    if (f) {
+      active = f.path;
+      cursorTo = { line: f.lines, nonce: ++nonce };
+    }
+  }
+
   function edit(text: string) {
     file.text = text;
     session.schedule();
@@ -90,7 +123,9 @@
 <div class="pg-root shell" data-theme={theme.resolved}>
   <Toolbar brand="echoplay" tag="a demo of @go-openapi/playground">
     {#snippet start()}
-      <input type="text" bind:value={flags} oninput={() => session.schedule()} placeholder="flags: -fail, -sleep 2s" aria-label="Flags" />
+      <button class="pg-btn" class:pg-on={showOptions} aria-pressed={showOptions} onclick={() => (showOptions = !showOptions)}>
+        Options
+      </button>
     {/snippet}
     {#snippet end()}
       <Examples {entries} current={example} onOpen={open} />
@@ -106,6 +141,23 @@
     <Notice ondismiss={() => (showNotice = false)}>The demo runs echoplay.wasm in a worker.</Notice>
   {/if}
 
+  {#if showOptions}
+    <OptionsPanel label="echoplay options">
+      <OptionGroup title="Misbehave">
+        <Toggle label="Fail" help="exit 1 before writing anything" bind:checked={options.fail} onchange={() => session.run()} />
+        <Toggle label="Truncate" help="write half the envelope and exit 0" bind:checked={options.truncate} onchange={() => session.run()} />
+      </OptionGroup>
+      <OptionGroup title="Load">
+        <TextOption label="Sleep" placeholder="2s" mono bind:value={options.sleep} onchange={() => session.run()} />
+        <ChoiceOption label="Allocate" choices={[{ value: '0', label: 'nothing' }, { value: '16', label: '16 MB' }, { value: '64', label: '64 MB' }]}
+          bind:value={options.alloc} onchange={() => session.run()} />
+      </OptionGroup>
+      {#snippet after()}
+        <span class="pg-mono command">$ echoplay {flags.join(' ')}</span>
+      {/snippet}
+    </OptionsPanel>
+  {/if}
+
   <SplitPane startLabel="the files">
     {#snippet start()}
       <div class="files">
@@ -117,7 +169,7 @@
           <Tabs {tabs} bind:active label="Files" idPrefix="echoplay" />
           <div class="body" role="tabpanel" id="echoplay-panel-{file.path}" aria-labelledby="echoplay-tab-{file.path}">
             {#key file.path}
-              <Editor text={file.text} language={go()} label={file.path} {marks} onChange={edit} />
+              <Editor text={file.text} language={go()} label={file.path} {marks} {cursorTo} onChange={edit} />
             {/key}
           </div>
         </div>
@@ -149,14 +201,11 @@
     {/snippet}
   </SplitPane>
 
-  <footer class="status pg-faint">
-    {#if session.running}
-      {session.progress?.phase}{session.progress?.received !== undefined ? ` ${humanBytes(session.progress.received)}` : ''}
-    {:else if session.cost}
-      compile {humanDuration(session.cost.compileMs)} · run {humanDuration(session.cost.runMs)} ·
-      wall {humanDuration(session.cost.wallMs)} · memory {humanBytes(session.cost.memoryBytes)}
-    {/if}
-  </footer>
+  <DiagnosticsDrawer {rows} settled={session.settled} onPick={reveal} onBrowse={reveal} />
+
+  <StatusBar {session} guest={session.result} program="echoplay">
+    {#snippet start()}<span>{files.length} files</span>{/snippet}
+  </StatusBar>
 </div>
 
 <style>
@@ -166,8 +215,5 @@
   .tree { display: flex; flex-direction: column; width: 12rem; flex: none; border-right: 1px solid var(--pg-line); }
   .body { display: flex; flex: 1; min-height: 0; }
   .message { padding: var(--pg-s2) var(--pg-s3); border-bottom: 1px solid var(--pg-line); }
-  .status {
-    flex: none; padding: var(--pg-s1) var(--pg-s3); font-size: var(--pg-fs-xs);
-    background: var(--pg-bg-sunken); border-top: 1px solid var(--pg-line);
-  }
+  .command { padding: var(--pg-s1) var(--pg-s2); background: var(--pg-bg-inset); border-radius: var(--pg-r1); }
 </style>
