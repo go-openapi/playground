@@ -1,0 +1,8 @@
+# Test fixtures are compared byte for byte: a Windows checkout with core.autocrlf
+# rewrites them with CRLF line breaks, and the tests read another file than the one
+# committed. Keep LF on every checkout. text=auto leaves a file git detects as
+# binary alone.
+**/testdata/** text=auto eol=lf
+
+# gofmt writes LF.
+*.go text eol=lf
