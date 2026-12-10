@@ -1,0 +1,309 @@
+{{- /*
+  playground: mount a @go-openapi/playground app on this page.
+
+    {{< playground >}}
+    {{< playground height="40rem" >}}
+
+  Each setting comes from the shortcode, then from params.playground in the site config, then from
+  the default below. Set the site's values once in the config:
+
+    params:
+      playground:
+        mount: data-swagger-playground      # the attribute the app's mountAll selects
+        wasm: swaggerplay.wasm              # the .wasm file name in the pack
+        pack: playground                    # the pack's URL path under the site root
+        staticRoot: themes/go-swagger-static  # the static tree holding the pack, from the project root
+        build: Run <code>npm run dist</code> in <code>hack/codegen-playground/web</code>.
+        noscript: The playground runs go-swagger in your browser, so it needs JavaScript.
+        height: 38rem
+        scrollOn: '[#&](preset|s)='         # a fragment that scrolls the page to the playground
+
+  playground-pack writes the pack: assets/playground.js, assets/playground.css and the .wasm. When
+  assets/playground.js is missing, the shortcode prints the build line instead of an empty box.
+
+  The app runs in the reader's browser and fetches the .wasm on its first run, so only pages that
+  use this shortcode pay for it. The host element's data-wasm carries the .wasm URL through relURL,
+  so the pack works under any base path.
+
+  The app's base.css guards it against the theme's bare-element rules, so this shortcode does not.
+
+  Expand widens the box to the content area of its nearest scrolling ancestor and raises it to at
+  least 78vh; Full screen puts the box in browser full screen. Neither reloads the app.
+*/ -}}
+
+{{- $site := site.Params.playground | default dict -}}
+{{- $get := dict -}}
+{{- range $key, $default := dict
+  "mount" "data-playground"
+  "wasm" "playground.wasm"
+  "pack" "playground"
+  "staticRoot" "static"
+  "build" "Build the playground pack, then rebuild the site."
+  "noscript" "The playground runs in your browser, so it needs JavaScript."
+  "height" "38rem"
+  "scrollOn" ""
+-}}
+  {{- $value := $.Get $key | default (index $site $key) | default (index $site (lower $key)) | default $default -}}
+  {{- $get = merge $get (dict $key $value) -}}
+{{- end -}}
+
+{{- $js := printf "%s/assets/playground.js" $get.pack -}}
+{{- $css := printf "%s/assets/playground.css" $get.pack -}}
+
+{{- if not (fileExists (printf "%s/%s" $get.staticRoot $js)) -}}
+  <div class="pg-missing">
+    <strong>The playground has not been built.</strong>
+    {{ $get.build | safeHTML }}
+  </div>
+{{- else -}}
+  {{- /*
+    Each shortcode writes the stylesheet, the scripts and the styles. A second box on a page repeats
+    them at no cost: the browser runs a module script once, and data-pgReady binds each box once.
+    .Page.Store could skip the repeats, but hugo server keeps it across rebuilds: the page would lose
+    its scripts when it renders again.
+  */}}
+  <link rel="stylesheet" href="{{ relURL $css }}">
+
+  <div class="pg-box" data-pg-box style="{{ printf "--pg-height: %s" $get.height | safeCSS }}">
+    {{- /* The controls are page HTML, so they work before the app loads. */}}
+    <div class="pg-bar">
+      <span class="pg-bar-hint">Room to work:</span>
+      <button type="button" class="pg-ctl" data-pg-expand aria-pressed="false">
+        <span class="pg-ctl-on">Expand</span>
+        <span class="pg-ctl-off">Collapse</span>
+      </button>
+      <button type="button" class="pg-ctl" data-pg-full aria-pressed="false">
+        <span class="pg-ctl-on">Full screen</span>
+        <span class="pg-ctl-off">Leave full screen</span>
+      </button>
+    </div>
+
+    <div class="pg-mount" {{ printf "%s" $get.mount | safeHTMLAttr }} data-wasm="{{ relURL (printf "%s/%s" $get.pack $get.wasm) }}"></div>
+  </div>
+
+  <noscript>
+    <div class="pg-missing">{{ $get.noscript | safeHTML }}</div>
+  </noscript>
+
+  <script type="module" src="{{ relURL $js }}"></script>
+
+  <script>
+    (() => {
+      const scrollOn = {{ $get.scrollOn }};
+
+      // Wait for the page to parse before looking for boxes: a later shortcode's box does not exist
+      // yet when this script runs.
+      const bind = () => {
+        for (const box of document.querySelectorAll('[data-pg-box]')) {
+          if (box.dataset.pgReady) continue;
+          box.dataset.pgReady = '1';
+
+          const grow = box.querySelector('[data-pg-expand]');
+          const full = box.querySelector('[data-pg-full]');
+
+          // host returns the nearest ancestor whose overflow-x is not visible. Expand widens the box to
+          // that ancestor's content box: any wider and the ancestor would scroll. Walking up avoids
+          // naming a theme's element.
+          const host = () => {
+            for (let el = box.parentElement; el && el !== document.body; el = el.parentElement) {
+              if (getComputedStyle(el).overflowX !== 'visible') return el;
+            }
+
+            return document.documentElement;
+          };
+
+          // measure sets --pg-room, the host's content width, and --pg-pull, the box's offset from the
+          // host's left padding edge. It reads the layout because the box sits under several elements
+          // with their own padding and max-width. clientWidth leaves out the scrollbar, which a vw
+          // unit would include.
+          const measure = () => {
+            box.classList.remove('is-expanded');
+
+            const outer = host();
+            const style = getComputedStyle(outer);
+            const padLeft = parseFloat(style.paddingLeft) || 0;
+            const room = outer.clientWidth - padLeft - (parseFloat(style.paddingRight) || 0);
+            const pull = box.getBoundingClientRect().left - (outer.getBoundingClientRect().left + padLeft);
+
+            box.style.setProperty('--pg-room', room + 'px');
+            box.style.setProperty('--pg-pull', pull + 'px');
+            box.classList.add('is-expanded');
+          };
+
+          const pressed = (button, on) => button.setAttribute('aria-pressed', String(on));
+
+          grow.addEventListener('click', () => {
+            if (box.classList.contains('is-expanded')) {
+              box.classList.remove('is-expanded');
+              pressed(grow, false);
+
+              return;
+            }
+
+            measure();
+            pressed(grow, true);
+            // Widening moves the content below; scroll so the box stays in view.
+            box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+          });
+
+          let pending = 0;
+          window.addEventListener('resize', () => {
+            if (!box.classList.contains('is-expanded')) return;
+            cancelAnimationFrame(pending);
+            pending = requestAnimationFrame(measure);
+          });
+
+          // The browser handles Escape in full screen, so this script does not listen for it. The
+          // editor and its search box use Escape too.
+          full.addEventListener('click', () => {
+            if (document.fullscreenElement === box) {
+              document.exitFullscreen();
+
+              return;
+            }
+            const asked = box.requestFullscreen?.();
+            const fallback = () => {
+              measure();
+              pressed(grow, true);
+            };
+            if (!asked) {
+              fallback();
+
+              return;
+            }
+            // The browser refused full screen (a permissions policy, or no support): expand instead.
+            asked.catch(fallback);
+          });
+
+          // Update the button on every full-screen change, including one made with Escape.
+          document.addEventListener('fullscreenchange', () => pressed(full, document.fullscreenElement === box));
+
+          // A link from another page can carry an example in the fragment: scroll to the playground.
+          // Wait for load, because the theme sets its own scroll position while the page loads.
+          if (scrollOn && new RegExp(scrollOn).test(location.hash)) {
+            window.addEventListener('load', () => setTimeout(() => box.scrollIntoView({ block: 'start' }), 0));
+          }
+        }
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bind);
+      } else {
+        bind();
+      }
+    })();
+  </script>
+
+  <style>
+    .pg-box {
+      margin: 1.5rem 0;
+    }
+
+    /* A small, faded bar of page controls above the app. */
+    .pg-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: .4rem;
+      margin-bottom: .4rem;
+      font-size: .8rem;
+    }
+
+    .pg-bar-hint {
+      margin-right: auto;
+      opacity: .65;
+    }
+
+    .pg-ctl {
+      font: inherit;
+      line-height: 1.4;
+      padding: .15rem .6rem;
+      cursor: pointer;
+      color: inherit;
+      background: transparent;
+      border: 1px solid var(--INTERNAL-MAIN-TEXT-color, #8886);
+      border-radius: 4px;
+      opacity: .75;
+    }
+
+    .pg-ctl:hover,
+    .pg-ctl:focus-visible {
+      opacity: 1;
+    }
+
+    .pg-ctl[aria-pressed="true"] {
+      opacity: 1;
+      font-weight: 600;
+    }
+
+    /* Each button holds two labels; aria-pressed shows one and hides the other. */
+    .pg-ctl .pg-ctl-off,
+    .pg-ctl[aria-pressed="true"] .pg-ctl-on {
+      display: none;
+    }
+
+    .pg-ctl[aria-pressed="true"] .pg-ctl-off {
+      display: inline;
+    }
+
+    /* The app fills the mount. Its height comes from --pg-height, so the states below can change it.
+       They still need !important to beat the inline height that the resize handle writes. */
+    .pg-mount {
+      width: 100%;
+      height: var(--pg-height, 38rem);
+      min-height: 20rem;
+      border: 1px solid var(--INTERNAL-MAIN-TEXT-color, #8884);
+      border-radius: 6px;
+      overflow: hidden;
+      resize: vertical;
+    }
+
+    .pg-mount > .pg-root {
+      height: 100%;
+    }
+
+    /* Expanded: only measure() in the script adds is-expanded, after it sets both variables. */
+    .pg-box.is-expanded {
+      width: var(--pg-room);
+      max-width: none;
+      margin-left: calc(-1 * var(--pg-pull));
+    }
+
+    .pg-box.is-expanded .pg-mount {
+      height: max(var(--pg-height, 38rem), 78vh) !important;
+    }
+
+    /* Full screen: the box leaves the article's flow, so it sets its own layout and background. */
+    .pg-box:fullscreen {
+      display: flex;
+      flex-direction: column;
+      margin: 0;
+      padding: .5rem;
+      background: var(--INTERNAL-MAIN-BG-color, #fff);
+    }
+
+    .pg-box:fullscreen .pg-mount {
+      flex: 1 1 auto;
+      height: auto !important;
+      border-radius: 4px;
+      resize: none;
+    }
+
+    /* Turn off smooth scrolling under prefers-reduced-motion. */
+    @media (prefers-reduced-motion: reduce) {
+      .pg-box {
+        scroll-behavior: auto;
+      }
+    }
+  </style>
+{{- end }}
+
+<style>
+  .pg-missing {
+    margin: 1.5rem 0;
+    padding: 1rem;
+    border: 1px dashed #8886;
+    border-radius: 6px;
+    font-size: .9rem;
+  }
+</style>
