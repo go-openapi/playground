@@ -1,0 +1,147 @@
+name: Release on tag
+
+# One tag vX.Y.Z releases three things:
+#   - the Go module (the tag itself);
+#   - @go-openapi/playground on npm, at version X.Y.Z;
+#   - the Hugo shortcode, as playground-hugo-vX.Y.Z.tar.gz and its .sha256, attached to the
+#     GitHub release.
+#
+# web/package.json stays at 0.0.0 in git: the npm job takes the version from the tag.
+
+permissions:
+  contents: read
+
+on:
+  push:
+    tags:
+      - v[0-9]+*
+
+jobs:
+  gh-release:
+    name: Create release
+    permissions:
+      contents: write
+    uses: go-openapi/ci-workflows/.github/workflows/release.yml@c60ec6eaad77eff054015b7c774bdf6d11d35730 # v0.6.8
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
+
+  npm:
+    # description: |
+    #   Publishes the package with npm trusted publishing: npm exchanges the job's OIDC token
+    #   for a short-lived publish token, so the repo holds no npm secret. The trusted publisher
+    #   is set on npmjs.com for this repo and this workflow file.
+    #
+    #   A version npm already holds is skipped, not failed: v0.1.0 is published by hand
+    #   (trusted publishing needs the package to exist), and a rerun of a half-done release
+    #   must not stop here.
+    name: Publish to npm
+    needs: [ gh-release ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    defaults:
+      run:
+        shell: bash
+        working-directory: web
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: '1'
+          sparse-checkout: |
+            web/
+      -
+        name: Set up node
+        # Node 24 ships npm 11, which trusted publishing needs (11.5.1 or later).
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      -
+        name: Install dependencies
+        run: npm ci
+      -
+        name: Set the version from the tag
+        id: version
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          npm version "${version}" --no-git-tag-version --allow-same-version
+          name=$(node -p 'require("./package.json").name')
+
+          if published=$(npm view "${name}@${version}" version 2>/dev/null) && [[ -n "${published}" ]] ; then
+            echo "::notice title=npm::${name}@${version} is already on npm: skipping the publish"
+            echo "skip=true" >> "${GITHUB_OUTPUT}"
+          else
+            echo "skip=false" >> "${GITHUB_OUTPUT}"
+          fi
+
+          # A pre-release (v0.2.0-rc.1) must not become "latest".
+          if [[ "${version}" == *-* ]] ; then
+            echo "dist-tag=next" >> "${GITHUB_OUTPUT}"
+          else
+            echo "dist-tag=latest" >> "${GITHUB_OUTPUT}"
+          fi
+      -
+        name: Package
+        if: ${{ steps.version.outputs.skip != 'true' }}
+        run: npm run package
+      -
+        name: Publish
+        if: ${{ steps.version.outputs.skip != 'true' }}
+        env:
+          DIST_TAG: ${{ steps.version.outputs.dist-tag }}
+        run: npm publish --provenance --access public --tag "${DIST_TAG}"
+
+  hugo:
+    # description: |
+    #   Attaches the Hugo shortcode to the release. Doc sites fetch the tarball in CI and check
+    #   it against the .sha256 file.
+    #
+    #   tar runs with a fixed file order, owner, mode and mtime, and gzip without a timestamp, so a
+    #   rerun builds the same bytes and the same hash.
+    name: Attach the Hugo shortcode
+    needs: [ gh-release ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # gh release upload
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      -
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: '1'
+          sparse-checkout: |
+            hugo/
+      -
+        name: Pack
+        run: |
+          set -euo pipefail
+          archive="playground-hugo-${TAG}.tar.gz"
+          tar --create --sort=name --mtime='1970-01-01 00:00:00Z' --owner=0 --group=0 --numeric-owner --mode='u=rwX,go=rX' \
+              --directory=hugo layouts \
+            | gzip -n -9 > "${archive}"
+          sha256sum "${archive}" > "${archive}.sha256"
+          tar -tzvf "${archive}"
+          cat "${archive}.sha256"
+      -
+        name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${TAG}" \
+            "playground-hugo-${TAG}.tar.gz" \
+            "playground-hugo-${TAG}.tar.gz.sha256" \
+            --clobber
