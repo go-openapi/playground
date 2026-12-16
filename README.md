@@ -67,6 +67,16 @@ func run() int {
 Report a failure of the user's input inside the envelope and exit 0. Exit non-zero only when no envelope could
 be written: the page reads that as a failure of the playground itself.
 
+Name your type something other than `envelope`, which would shadow the package.
+
+To keep `github.com/go-openapi/playground` out of a module you release, give the command a `go.mod` of its own
+with a `replace` to the parent module, and add it to your `go.work`. Go checks `internal/` imports by path, so the
+nested module may still import the parent's internal packages. Build the `.wasm` from inside that module: with
+`GOWORK=off`, `go build ./cmd/mytool` run from the parent does not find the package.
+
+A test that compares your Go envelope with its TypeScript mirror should skip the embedded `envelope.Base`. Declare
+the TypeScript type as `BaseEnvelope & { ... }`: the library tests `BaseEnvelope` against the Go package itself.
+
 ### The web app
 
 ```cmd
@@ -139,6 +149,13 @@ mountAll(App, { selector: '[data-mytool-playground]' });
 ```
 
 Import `page.css` too when the app fills a page of its own. On a doc site the shortcode sizes the box.
+
+Lay out each pane of `SplitPane` with the classes `pg-pane` (a column), `pg-pane-head` (a header bar as high as a
+tab bar) and `pg-pane-foot` (one faint line under the body). Give `SplitPane` `stackBelow={720}` to stack the
+panes when its own width drops under 720 px. Put controls at the right of a `Tabs` bar with its `end` snippet.
+
+Diagnostics have four severities, worst first: `error`, `warning`, `info` (a run's summary) and `hint` (a choice
+the program made).
 
 The styles sit in the cascade layers `pg.tokens`, `pg.base` and `pg.page`, and every selector starts at
 `.pg-root`. The app keeps its own colours on any site and takes only light or dark from it. To change a colour,
