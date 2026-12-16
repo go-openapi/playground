@@ -230,13 +230,17 @@
   background: var(--pg-accent-soft);
 }
 
-/* Buttons joined into one row, such as a choice of actions. */
+/* Buttons joined into one row, such as a choice of actions. The row wraps when it is wider than
+   its container; the rows overlap by the border width, as the buttons do. */
 .pg-root .pg-segmented {
   display: flex;
+  flex-wrap: wrap;
+  padding-top: 1px;
 }
 
 .pg-root .pg-segmented > :where(button, .pg-btn) {
   position: relative;
+  margin-top: -1px;
   margin-left: -1px;
   border-radius: 0;
 }
