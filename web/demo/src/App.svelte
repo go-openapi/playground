@@ -163,7 +163,7 @@
     </OptionsPanel>
   {/if}
 
-  <SplitPane startLabel="the files">
+  <SplitPane startLabel="the files" stackBelow={720}>
     {#snippet start()}
       <div class="files">
         <div class="tree">

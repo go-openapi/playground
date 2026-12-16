@@ -154,3 +154,12 @@ test('an info row ranks before hints, and its chip hides it', async () => {
   await expect.poll(() => drawer().getByRole('option').all().length).toBe(2); // the two odd files
   await expect.element(drawer().getByRole('option').first()).toHaveTextContent('main.go:3');
 });
+
+test('the panes stack below 720 px of their own width', async () => {
+  await settled();
+  const separator = () => host.querySelector('.split > [role="separator"]')?.getAttribute('aria-orientation');
+  expect(separator()).toBe('vertical');
+
+  host.style.width = '600px';
+  await expect.poll(separator).toBe('horizontal');
+});

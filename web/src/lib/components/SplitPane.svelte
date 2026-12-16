@@ -5,6 +5,9 @@
   // separator to resize, or focus it with Tab and use the arrow keys (2%, or 10% with Shift), Home,
   // End, and Enter or a double-click to go back to initial. ratio is the first pane's share, in
   // percent, between min and max.
+  //
+  // stacked puts the panes one above the other. stackBelow does it by the split's own width, in
+  // pixels: embedded in a doc page, the app may be half the window wide.
 
   let {
     start,
@@ -14,6 +17,7 @@
     max = 80,
     startLabel = 'left pane',
     stacked = false,
+    stackBelow,
   }: {
     start: Snippet;
     end: Snippet;
@@ -22,7 +26,11 @@
     max?: number;
     startLabel?: string;
     stacked?: boolean;
+    stackBelow?: number;
   } = $props();
+
+  let width = $state(0);
+  const vertical = $derived(stacked || (stackBelow !== undefined && width > 0 && width < stackBelow));
 
   // untrack reads initial once. A parent that re-renders with a new initial changes where Enter and
   // a double-click reset to, not the current ratio.
@@ -43,7 +51,7 @@
       return;
     }
     const box = container.getBoundingClientRect();
-    const along = stacked
+    const along = vertical
       ? ((event.clientY - box.top) / box.height) * 100
       : ((event.clientX - box.left) / box.width) * 100;
 
@@ -57,8 +65,8 @@
 
   function onKeyDown(event: KeyboardEvent) {
     const step = event.shiftKey ? 10 : 2;
-    const back = stacked ? 'ArrowUp' : 'ArrowLeft';
-    const forward = stacked ? 'ArrowDown' : 'ArrowRight';
+    const back = vertical ? 'ArrowUp' : 'ArrowLeft';
+    const forward = vertical ? 'ArrowDown' : 'ArrowRight';
 
     switch (event.key) {
       case back:
@@ -86,9 +94,10 @@
 
 <div
   class="split"
-  class:stacked
+  class:stacked={vertical}
   class:dragging
   bind:this={container}
+  bind:clientWidth={width}
   style="--ratio: {ratio}%"
 >
   <div class="pane">{@render start()}</div>
@@ -103,7 +112,7 @@
     class="sep"
     role="separator"
     tabindex="0"
-    aria-orientation={stacked ? 'horizontal' : 'vertical'}
+    aria-orientation={vertical ? 'horizontal' : 'vertical'}
     aria-label="Resize {startLabel}"
     aria-valuenow={Math.round(ratio)}
     aria-valuemin={min}
