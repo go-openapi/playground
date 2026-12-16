@@ -1,12 +1,13 @@
 // Tooltip text for StatusBar, kept out of the component so the tests can read it.
 
-import type { BaseEnvelope } from '../core/envelope.js';
+import type { BaseEnvelope, Timing } from '../core/envelope.js';
 import { humanBytes, humanDuration } from '../core/format.js';
 import type { Cost } from '../core/types.js';
 
 /**
  * breakdown splits the run's wall clock into its steps, one per line: compile, the app's host
- * steps, instantiate, run, then the guest's own timings indented under run.
+ * steps, instantiate, run, then the guest's own timings indented under run. When the guest reports
+ * timings, a start-up line comes first: the part of run they do not cover.
  */
 export function breakdown(cost: Cost, guest?: BaseEnvelope | null): string {
   const lines = [
@@ -16,10 +17,23 @@ export function breakdown(cost: Cost, guest?: BaseEnvelope | null): string {
     ...cost.steps.map((s) => `${s.name} ${humanDuration(s.ms)}`),
     `instantiate ${humanDuration(cost.instantiateMs)}`,
     `run ${humanDuration(cost.runMs)}`,
-    ...(guest?.timings ?? []).map((t) => `  ${t.name} ${humanDuration(t.ms)}`),
+    ...guestLines(cost.runMs, guest?.timings ?? []),
   ];
 
   return lines.join('\n');
+}
+
+// guestLines lists the guest's own timings under run, after a start-up line for the part of run they
+// do not cover: the Go runtime starting, flag parsing, writing the envelope. Rounding makes a few
+// milliseconds of difference meaningless, so start-up shows only from 1 ms.
+function guestLines(runMs: number, timings: readonly Timing[]): string[] {
+  if (!timings.length) {
+    return [];
+  }
+  const rest = runMs - timings.reduce((sum, t) => sum + t.ms, 0);
+  const startup = rest >= 1 ? [`  start-up ${humanDuration(rest)}`] : [];
+
+  return [...startup, ...timings.map((t) => `  ${t.name} ${humanDuration(t.ms)}`)];
 }
 
 /**

@@ -13,15 +13,22 @@ const cost: Cost = {
 };
 
 describe('breakdown', () => {
-  it('lists compile, host steps, instantiate, run, then the guest timings indented', () => {
+  it('lists compile, host steps, instantiate, run, then start-up and the guest timings indented', () => {
     expect(breakdown(cost, { timings: [{ name: 'load', ms: 200 }, { name: 'run', ms: 150 }] }).split('\n')).toEqual([
       'fetch and compile 1s (once per visit)',
       'prepare 3ms',
       'instantiate 20ms',
       'run 400ms',
+      '  start-up 50ms',
       '  load 200ms',
       '  run 150ms',
     ]);
+  });
+
+  it('leaves out a start-up under 1 ms', () => {
+    const lines = breakdown(cost, { timings: [{ name: 'scan', ms: 399.5 }] }).split('\n');
+
+    expect(lines.slice(-2)).toEqual(['run 400ms', '  scan 400ms']);
   });
 
   it('notes a compile already done, and works without a guest', () => {

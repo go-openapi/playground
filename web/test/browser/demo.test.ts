@@ -71,6 +71,7 @@ test('first run shows each phase, then the result and its cost', async () => {
   await expect.element(done).toBeVisible();
   const breakdown = done.element().getAttribute('title') ?? '';
   expect(breakdown).toMatch(/^fetch and compile \d+ms \(once per visit\)/m);
+  expect(breakdown).toMatch(/^\s+start-up \d+ms$/m); // run, less the guest's timings
   expect(breakdown).toMatch(/^\s+list /m); // echoplay's own timing, from the envelope
   expect(status().element().querySelector('[title^="peak"]')).not.toBeNull();
 });
