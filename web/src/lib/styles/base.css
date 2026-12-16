@@ -29,8 +29,18 @@
     border-radius: var(--pg-r1);
   }
 
-  .pg-root :where(h1, h2, h3, h4, p, figure) {
+  .pg-root :where(h1, h2, h3, h4, p, figure, pre, blockquote) {
     margin: 0;
+  }
+
+  .pg-root :where(blockquote) {
+    padding: 0;
+  }
+
+  .pg-root :where(hr) {
+    margin: var(--pg-s2) 0;
+    border: 0;
+    border-top: 1px solid var(--pg-line);
   }
 
   .pg-root :where(code, pre, textarea, .pg-mono) {
@@ -110,17 +120,20 @@
  *
  * Form controls get a second rule at (0,1,1): Relearn styles `input[type='text']` (0,1,1), which
  * beats the first. Equal specificity, and this stylesheet loads after the theme's, so it wins.
+ * pre joins them: Relearn's `pre:not(.mermaid)` (0,1,1) draws a code block, with a margin, padding,
+ * a dark background and its own font.
  * Import the library's stylesheets before the app's components, so that a component's own
- * `input.svelte-…` rule (0,1,1) comes after this one.
+ * `input.svelte-…` or `pre.svelte-…` rule (0,1,1) comes after this one.
  */
 .pg-root :where(button, input, select, textarea, label, fieldset, legend, h1, h2, h3, h4, h5, h6, p, ul, ol, li, a,
-  code, pre, kbd, hgroup, details, summary, table, th, td) {
+  code, pre, kbd, hgroup, details, summary, table, th, td, blockquote, hr) {
   all: revert-layer;
 }
 
 .pg-root input,
 .pg-root select,
-.pg-root textarea {
+.pg-root textarea,
+.pg-root pre {
   all: revert-layer;
 }
 
