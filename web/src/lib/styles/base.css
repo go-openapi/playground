@@ -67,26 +67,6 @@
     color: var(--pg-fg-muted);
   }
 
-  /* A rounded badge for a count or a status word beside a label. */
-  .pg-root .pg-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--pg-s1);
-    padding: 0 var(--pg-s2);
-    height: 1.25rem;
-    font-size: var(--pg-fs-xs);
-    font-variant-numeric: tabular-nums;
-    color: var(--pg-fg-muted);
-    background: var(--pg-bg-inset);
-    border-radius: 999px;
-  }
-
-  .pg-root .pg-pill-success { color: var(--pg-success); background: var(--pg-success-soft); }
-  .pg-root .pg-pill-error { color: var(--pg-error); background: var(--pg-error-soft); }
-  .pg-root .pg-pill-warning { color: var(--pg-warning); background: var(--pg-warning-soft); }
-  .pg-root .pg-pill-info { color: var(--pg-info); background: var(--pg-info-soft); }
-  .pg-root .pg-pill-hint { color: var(--pg-hint); background: var(--pg-hint-soft); }
-
   /*
    * A pane of a SplitPane: a column of a header, a body and a footer line. Use them on div,
    * section or header elements.
@@ -273,6 +253,30 @@
 .pg-root .pg-segmented > .pg-on {
   z-index: 1;
 }
+
+/*
+ * A rounded badge for a count or a status word beside a label. Outside any layer, after the button
+ * rules: a pill drawn on a button, such as a drawer chip, keeps its colours, because
+ * `.pg-root .pg-pill-error` (0,2,0) beats `.pg-root :where(button)` (0,1,0).
+ */
+.pg-root .pg-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pg-s1);
+  padding: 0 var(--pg-s2);
+  height: 1.25rem;
+  font-size: var(--pg-fs-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--pg-fg-muted);
+  background: var(--pg-bg-inset);
+  border-radius: 999px;
+}
+
+.pg-root .pg-pill-success { color: var(--pg-success); background: var(--pg-success-soft); }
+.pg-root .pg-pill-error { color: var(--pg-error); background: var(--pg-error-soft); }
+.pg-root .pg-pill-warning { color: var(--pg-warning); background: var(--pg-warning-soft); }
+.pg-root .pg-pill-info { color: var(--pg-info); background: var(--pg-info-soft); }
+.pg-root .pg-pill-hint { color: var(--pg-hint); background: var(--pg-hint-soft); }
 
 .pg-root input[type="checkbox"] {
   accent-color: var(--pg-accent);

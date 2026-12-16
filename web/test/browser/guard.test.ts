@@ -27,7 +27,8 @@ beforeAll(() => {
 
   root = document.createElement('div');
   root.className = 'pg-root';
-  root.innerHTML = '<pre class="bare">x</pre><pre class="scoped">x</pre><blockquote>x</blockquote><hr>';
+  root.innerHTML = '<pre class="bare">x</pre><pre class="scoped">x</pre><blockquote>x</blockquote><hr>'
+    + '<button class="pg-pill pg-pill-error">2 errors</button><button class="plain">Run</button>';
   document.body.append(root);
 });
 
@@ -58,4 +59,13 @@ test('blockquote and hr drop the theme margins', () => {
   expect(style('blockquote').marginTop).toBe('0px');
   expect(style('blockquote').borderLeftWidth).toBe('0px');
   expect(style('hr').marginTop).toBe('8px');
+});
+
+test('a pill on a button keeps its colours over the button rule', () => {
+  const pill = style('button.pg-pill');
+  const plain = style('button.plain');
+
+  expect(pill.backgroundColor).not.toBe(plain.backgroundColor);
+  expect(pill.color).not.toBe(plain.color);
+  expect(pill.height).toBe('20px');
 });
