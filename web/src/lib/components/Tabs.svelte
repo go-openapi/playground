@@ -1,7 +1,10 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+
   // A tablist, after the WAI-ARIA tabs pattern: one tab in the tab order, arrow keys move and
   // select, Home and End jump to the ends. idPrefix keeps the ids apart when two playgrounds share a
-  // page.
+  // page. end draws controls at the right of the bar, outside the tablist: a format switch, a
+  // document picker, Copy.
 
   export type Tab = { id: string; label: string; badge?: string };
 
@@ -10,11 +13,13 @@
     active = $bindable(),
     label,
     idPrefix,
+    end,
   }: {
     tabs: Tab[];
     active: string;
     label: string;
     idPrefix: string;
+    end?: Snippet;
   } = $props();
 
   let buttons: HTMLButtonElement[] = $state([]);
@@ -46,37 +51,57 @@
   }
 </script>
 
-<div class="tabs" role="tablist" aria-label={label}>
-  {#each tabs as tab, i (tab.id)}
-    <button
-      bind:this={buttons[i]}
-      role="tab"
-      id="{idPrefix}-tab-{tab.id}"
-      class="tab"
-      class:active={active === tab.id}
-      aria-selected={active === tab.id}
-      aria-controls="{idPrefix}-panel-{tab.id}"
-      tabindex={active === tab.id ? 0 : -1}
-      onclick={() => (active = tab.id)}
-      onkeydown={(e) => onKeyDown(e, i)}
-    >
-      {tab.label}
-      {#if tab.badge}
-        <span class="badge">{tab.badge}</span>
-      {/if}
-    </button>
-  {/each}
+<div class="tabs">
+  <div class="list" role="tablist" aria-label={label}>
+    {#each tabs as tab, i (tab.id)}
+      <button
+        bind:this={buttons[i]}
+        role="tab"
+        id="{idPrefix}-tab-{tab.id}"
+        class="tab"
+        class:active={active === tab.id}
+        aria-selected={active === tab.id}
+        aria-controls="{idPrefix}-panel-{tab.id}"
+        tabindex={active === tab.id ? 0 : -1}
+        onclick={() => (active = tab.id)}
+        onkeydown={(e) => onKeyDown(e, i)}
+      >
+        {tab.label}
+        {#if tab.badge}
+          <span class="badge">{tab.badge}</span>
+        {/if}
+      </button>
+    {/each}
+  </div>
+  {#if end}
+    <div class="end">{@render end()}</div>
+  {/if}
 </div>
 
 <style>
   .tabs {
     display: flex;
     align-items: stretch;
-    gap: var(--pg-s1);
+    gap: var(--pg-s2);
     height: var(--pg-tab-h);
     padding: 0 var(--pg-s2);
     background: var(--pg-bg-sunken);
     border-bottom: 1px solid var(--pg-line);
+    flex: none;
+  }
+
+  .list {
+    display: flex;
+    align-items: stretch;
+    gap: var(--pg-s1);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--pg-s1);
     flex: none;
   }
 

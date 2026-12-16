@@ -188,7 +188,11 @@
           </Booting>
         {:else}
           <Tabs tabs={[{ id: 'result', label: 'Result' }, { id: 'diff', label: `Diff of ${file.path}` }]}
-            bind:active={view} label="Output" idPrefix="echoplay-out" />
+            bind:active={view} label="Output" idPrefix="echoplay-out">
+            {#snippet end()}
+              <span class="pg-pill">{session.result?.files.length ?? 0} files</span>
+            {/snippet}
+          </Tabs>
           {#if view === 'diff'}
             <div class="body">
               {#key `${file.path} ${original}`}

@@ -163,3 +163,12 @@ test('the panes stack below 720 px of their own width', async () => {
   host.style.width = '600px';
   await expect.poll(separator).toBe('horizontal');
 });
+
+test('the output tabs carry a control at their right end, outside the tablist', async () => {
+  await settled();
+  const tablist = page.getByRole('tablist', { name: 'Output' }).element();
+  const pill = tablist.parentElement?.querySelector('.end .pg-pill');
+
+  expect(pill?.textContent).toBe('2 files');
+  expect(tablist.contains(pill ?? null)).toBe(false);
+});
