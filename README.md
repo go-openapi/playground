@@ -28,7 +28,7 @@ its result. `web/demo` is a complete example: it runs `demo/cmd/echoplay`, a com
 
 ## Status
 
-Pre-release. The API changes until the three playgrounds run on it.
+First release. The API changes until the three playgrounds run on it.
 
 ## Write a playground
 
