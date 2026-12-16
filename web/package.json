@@ -17,7 +17,7 @@
     "!dist/**/*.test.*"
   ],
   "bin": {
-    "playground-pack": "./dist/vite/cli.js"
+    "playground-pack": "dist/vite/cli.js"
   },
   "exports": {
     "./core": {
