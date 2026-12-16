@@ -89,8 +89,8 @@
     return lines ? [{ line: lines, severity: 'hint', title: `echoplay counted ${lines} lines` }] : [];
   });
 
-  // Diagnostics to show the drawer: a hint per file with an odd line count, and an error when the
-  // run failed.
+  // Diagnostics to show the drawer: an info summary of the run, a hint per file with an odd line
+  // count, and an error when the run failed.
   const rows = $derived.by((): DiagnosticRow[] => {
     const odd = (session.result?.files ?? []).filter((f) => f.lines % 2 === 1).map((f) => ({
       severity: 'hint' as const,
@@ -101,7 +101,12 @@
       data: f,
     }));
 
-    return session.error ? [{ severity: 'error', message: session.error, code: 'run', key: 'run' }, ...odd] : odd;
+    const summary: DiagnosticRow[] = session.result
+      ? [{ severity: 'info', message: `echoplay listed ${session.result.files.length} files`, code: 'summary', key: 'summary' }]
+      : [];
+    const all = [...summary, ...odd];
+
+    return session.error ? [{ severity: 'error', message: session.error, code: 'run', key: 'run' }, ...all] : all;
   });
 
   let cursorTo = $state<CursorRequest | undefined>();

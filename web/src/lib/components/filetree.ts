@@ -2,7 +2,7 @@
 // each collapses into one row ("vendor/github.com/go-openapi/swag"), which keeps a vendored module
 // of 1,500 files readable.
 
-import type { Severity } from '../core/types.js';
+import { severityRank, type Severity } from '../core/types.js';
 
 export type TreeNode = {
   /** What to show. A collapsed chain shows as "github.com/go-openapi/swag". */
@@ -128,14 +128,14 @@ export function pathsToOpen(nodes: TreeNode[], file: string): string[] {
  * without a file are skipped.
  */
 export function worstByFile(entries: Iterable<{ file?: string; severity: Severity }>): Map<string, Severity> {
-  const rank: Record<Severity, number> = { error: 0, warning: 1, hint: 2 };
+
   const worst = new Map<string, Severity>();
   for (const { file, severity } of entries) {
     if (!file) {
       continue;
     }
     const held = worst.get(file);
-    if (!held || rank[severity] < rank[held]) {
+    if (!held || severityRank(severity) < severityRank(held)) {
       worst.set(file, severity);
     }
   }

@@ -8,7 +8,7 @@ import {
 import { EditorState, StateEffect, StateField, RangeSet } from '@codemirror/state';
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { tags } from '@lezer/highlight';
-import type { Severity } from '../core/types.js';
+import { severityRank, type Severity } from '../core/types.js';
 
 // ---- a highlighted line range --------------------------------------------
 
@@ -131,12 +131,11 @@ const diagnosticsGutter = gutter({
   lineMarker(view, line) {
     const at = view.state.doc.lineAt(line.from).number;
     // Worst first: a line carrying both an error and a hint is an error line.
-    const order: Severity[] = ['error', 'warning', 'hint'];
     const here = view.state.field(marksField).filter((m) => m.line === at);
     if (!here.length) {
       return null;
     }
-    here.sort((a, b) => order.indexOf(a.severity) - order.indexOf(b.severity));
+    here.sort((a, b) => severityRank(a.severity) - severityRank(b.severity));
 
     return new SeverityMarker(here[0].severity, here.map((m) => m.title).join('\n'));
   },
@@ -211,6 +210,7 @@ const theme = EditorView.theme({
   },
   '.pg-cm-mark-error': { backgroundColor: 'var(--pg-error)' },
   '.pg-cm-mark-warning': { backgroundColor: 'var(--pg-warning)' },
+  '.pg-cm-mark-info': { backgroundColor: 'var(--pg-info)' },
   '.pg-cm-mark-hint': { backgroundColor: 'var(--pg-hint)' },
 });
 

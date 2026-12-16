@@ -2,8 +2,19 @@
 
 import type { Timing } from './envelope.js';
 
-/** How serious a diagnostic is. Gutter marks, the drawer filter and the colours key on it. */
-export type Severity = 'error' | 'warning' | 'hint';
+/**
+ * How serious a diagnostic is. Gutter marks, the drawer filter and the colours key on it. info is for
+ * a run's summary; hint is for a choice the program made.
+ */
+export type Severity = 'error' | 'warning' | 'info' | 'hint';
+
+/** The severities, worst first. The drawer, FileTree's marks and the gutter rank by this order. */
+export const severities: readonly Severity[] = ['error', 'warning', 'info', 'hint'];
+
+/** severityRank returns the place of s in severities: 0 for error, the worst. */
+export function severityRank(s: Severity): number {
+  return severities.indexOf(s);
+}
 
 /**
  * What the worker is doing: fetching the .wasm, compiling it, or running the command. The first

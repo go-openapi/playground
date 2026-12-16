@@ -1,4 +1,6 @@
-import type { Severity } from '../core/types.js';
+import { severities, severityRank, type Severity } from '../core/types.js';
+
+export { severities };
 
 /**
  * DiagnosticRow is one line of DiagnosticsDrawer. Each app maps its own diagnostics to rows and
@@ -17,16 +19,17 @@ export type DiagnosticRow = {
   data?: unknown;
 };
 
-/** Which severities the drawer shows. */
-export type Shown = Record<Severity, boolean>;
+/** Which severities the drawer shows. A severity left out is shown. */
+export type Shown = Partial<Record<Severity, boolean>>;
 
-export const severities: readonly Severity[] = ['error', 'warning', 'hint'];
-
-const order: Record<Severity, number> = { error: 0, warning: 1, hint: 2 };
+/** isShown reports whether shown lets severity through: only an explicit false hides it. */
+export function isShown(shown: Shown, severity: Severity): boolean {
+  return shown[severity] !== false;
+}
 
 /** tally counts the rows of each severity. */
 export function tally(rows: readonly DiagnosticRow[]): Record<Severity, number> {
-  const n: Record<Severity, number> = { error: 0, warning: 0, hint: 0 };
+  const n: Record<Severity, number> = { error: 0, warning: 0, info: 0, hint: 0 };
   for (const r of rows) {
     n[r.severity]++;
   }
@@ -36,5 +39,5 @@ export function tally(rows: readonly DiagnosticRow[]): Record<Severity, number> 
 
 /** visible keeps the rows whose severity is shown, errors first. The sort is stable. */
 export function visible(rows: readonly DiagnosticRow[], shown: Shown): DiagnosticRow[] {
-  return rows.filter((r) => shown[r.severity]).sort((a, b) => order[a.severity] - order[b.severity]);
+  return rows.filter((r) => isShown(shown, r.severity)).sort((a, b) => severityRank(a.severity) - severityRank(b.severity));
 }

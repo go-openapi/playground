@@ -237,5 +237,6 @@
 
   .dot-error { background: var(--pg-error); }
   .dot-warning { background: var(--pg-warning); }
+  .dot-info { background: var(--pg-info); }
   .dot-hint { background: var(--pg-hint); }
 </style>

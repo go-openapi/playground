@@ -74,6 +74,7 @@
   .pg-root .pg-pill-success { color: var(--pg-success); background: var(--pg-success-soft); }
   .pg-root .pg-pill-error { color: var(--pg-error); background: var(--pg-error-soft); }
   .pg-root .pg-pill-warning { color: var(--pg-warning); background: var(--pg-warning-soft); }
+  .pg-root .pg-pill-info { color: var(--pg-info); background: var(--pg-info-soft); }
   .pg-root .pg-pill-hint { color: var(--pg-hint); background: var(--pg-hint-soft); }
 
   /* A pane body that scrolls on its own. overscroll-behavior stops it scrolling the page. */

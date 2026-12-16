@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { tally, visible, type DiagnosticRow } from './diagnostics.js';
+import { isShown, tally, visible, type DiagnosticRow } from './diagnostics.js';
 import { breakdown, memoryDetail } from './status.js';
 import type { Cost } from '../core/types.js';
 
@@ -50,13 +50,21 @@ describe('diagnostics', () => {
     { severity: 'error', message: 'e1' },
     { severity: 'warning', message: 'w1' },
     { severity: 'error', message: 'e2' },
+    { severity: 'info', message: 'i1' },
   ];
 
   it('counts each severity', () => {
-    expect(tally(rows)).toEqual({ error: 2, warning: 1, hint: 1 });
+    expect(tally(rows)).toEqual({ error: 2, warning: 1, info: 1, hint: 1 });
   });
 
-  it('keeps the shown severities, errors first, in their original order', () => {
-    expect(visible(rows, { error: true, warning: false, hint: true }).map((r) => r.message)).toEqual(['e1', 'e2', 'h1']);
+  it('keeps the shown severities, errors first, info before hint, in their original order', () => {
+    expect(visible(rows, { error: true, warning: false, info: true, hint: true }).map((r) => r.message))
+      .toEqual(['e1', 'e2', 'i1', 'h1']);
+  });
+
+  it('shows a severity that Shown leaves out', () => {
+    expect(isShown({ error: true }, 'info')).toBe(true);
+    expect(isShown({ info: false }, 'info')).toBe(false);
+    expect(visible(rows, { warning: false }).map((r) => r.message)).toEqual(['e1', 'e2', 'i1', 'h1']);
   });
 });

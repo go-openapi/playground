@@ -140,8 +140,17 @@ test('picking a diagnostic moves the cursor to its line', async () => {
   await settled();
   await userEvent.click(page.getByRole('button', { name: /Diagnostics/ }));
 
-  const row = drawer().getByRole('option').first();
-  await expect.element(row).toHaveTextContent('main.go:3');
+  const row = drawer().getByRole('option', { name: /main\.go:3/ });
   await userEvent.click(row);
   await expect.poll(() => host.querySelector('.cm-activeLine')?.textContent).toBe('func main() {}');
+});
+
+test('an info row ranks before hints, and its chip hides it', async () => {
+  await settled();
+  await userEvent.click(page.getByRole('button', { name: /Diagnostics/ }));
+
+  await expect.element(drawer().getByRole('option').first()).toHaveTextContent('echoplay listed 2 files');
+  await userEvent.click(page.getByRole('button', { name: '1 info' }));
+  await expect.poll(() => drawer().getByRole('option').all().length).toBe(2); // the two odd files
+  await expect.element(drawer().getByRole('option').first()).toHaveTextContent('main.go:3');
 });

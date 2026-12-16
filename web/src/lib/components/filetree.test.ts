@@ -80,4 +80,15 @@ describe('worstByFile', () => {
 
     expect([...worst]).toEqual([['a.go', 'error'], ['b.go', 'warning']]);
   });
+
+  it('ranks info between warning and hint', () => {
+    const worst = worstByFile([
+      { file: 'a.go', severity: 'hint' },
+      { file: 'a.go', severity: 'info' },
+      { file: 'b.go', severity: 'info' },
+      { file: 'b.go', severity: 'warning' },
+    ]);
+
+    expect([...worst]).toEqual([['a.go', 'info'], ['b.go', 'warning']]);
+  });
 });

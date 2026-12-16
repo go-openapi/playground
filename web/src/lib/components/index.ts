@@ -15,7 +15,7 @@ export { default as TextOption } from './TextOption.svelte';
 export { default as ThemeToggle } from './ThemeToggle.svelte';
 export { default as Toggle } from './Toggle.svelte';
 export { default as Toolbar } from './Toolbar.svelte';
-export { severities, tally, visible, type DiagnosticRow, type Shown } from './diagnostics.js';
+export { isShown, severities, tally, visible, type DiagnosticRow, type Shown } from './diagnostics.js';
 export { breakdown, memoryDetail } from './status.js';
 export {
   baseExtensions, lineOfSelection, scrollTo, setHighlight, setMarks, setSearch,

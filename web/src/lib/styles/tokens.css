@@ -45,6 +45,8 @@
     --pg-error-soft: #fdecea;
     --pg-warning: #8a5a00;
     --pg-warning-soft: #fdf3e2;
+    --pg-info: #4f5866;
+    --pg-info-soft: #eef0f3;
     --pg-hint: #40708f;
     --pg-hint-soft: #eaf2f7;
 
@@ -120,6 +122,8 @@
     --pg-error-soft: #33201e;
     --pg-warning: #e0b25c;
     --pg-warning-soft: #2f2718;
+    --pg-info: #b4bcc8;
+    --pg-info-soft: #23272d;
     --pg-hint: #8fb8d1;
     --pg-hint-soft: #1b2830;
 

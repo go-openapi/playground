@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import type { Severity } from '../core/types.js';
-  import { severities, tally, visible, type DiagnosticRow, type Shown } from './diagnostics.js';
+  import { isShown, severities, tally, visible, type DiagnosticRow, type Shown } from './diagnostics.js';
 
   // DiagnosticsDrawer lists the last run's diagnostics under the panes. The bar shows a count per
   // severity, and each count switches its severity on and off. The list is a listbox: the arrow
@@ -12,7 +12,7 @@
     settled,
     onPick,
     onBrowse,
-    shown = $bindable({ error: true, warning: true, hint: true }),
+    shown = $bindable({}),
     open = $bindable(false),
     title = 'Diagnostics',
     row,
@@ -49,7 +49,7 @@
   });
 
   function toggleSeverity(severity: Severity) {
-    shown = { ...shown, [severity]: !shown[severity] };
+    shown = { ...shown, [severity]: !isShown(shown, severity) };
     at = -1;
   }
 
@@ -235,10 +235,10 @@
         {#if counts[severity] > 0}
           <button
             class="pg-pill pg-pill-{severity} chip"
-            class:off={!shown[severity]}
-            aria-pressed={shown[severity]}
+            class:off={!isShown(shown, severity)}
+            aria-pressed={isShown(shown, severity)}
             onclick={() => toggleSeverity(severity)}
-            title="{shown[severity] ? 'Hide' : 'Show'} {severity}s"
+            title="{isShown(shown, severity) ? 'Hide' : 'Show'} {severity}s"
           >{counts[severity]} {severity}{counts[severity] === 1 ? '' : 's'}</button>
         {/if}
       {/each}
@@ -446,6 +446,7 @@
 
   .sev-error { color: var(--pg-error); }
   .sev-warning { color: var(--pg-warning); }
+  .sev-info { color: var(--pg-info); }
   .sev-hint { color: var(--pg-hint); }
 
   .msg {
