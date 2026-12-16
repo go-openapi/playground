@@ -87,6 +87,44 @@
   .pg-root .pg-pill-info { color: var(--pg-info); background: var(--pg-info-soft); }
   .pg-root .pg-pill-hint { color: var(--pg-hint); background: var(--pg-hint-soft); }
 
+  /*
+   * A pane of a SplitPane: a column of a header, a body and a footer line. Use them on div,
+   * section or header elements.
+   */
+  .pg-root .pg-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* The pane's header bar, as high as a tab bar: a label, a breadcrumb, buttons. */
+  .pg-root .pg-pane-head {
+    display: flex;
+    align-items: center;
+    gap: var(--pg-s2);
+    flex: none;
+    height: var(--pg-tab-h);
+    padding: 0 var(--pg-s2) 0 var(--pg-s3);
+    background: var(--pg-bg-sunken);
+    border-bottom: 1px solid var(--pg-line);
+  }
+
+  /* One faint line under the body, cut with an ellipsis: what the cursor points at, say. */
+  .pg-root .pg-pane-foot {
+    flex: none;
+    padding: var(--pg-s1) var(--pg-s3);
+    font-size: var(--pg-fs-xs);
+    color: var(--pg-fg-faint);
+    background: var(--pg-bg-sunken);
+    border-top: 1px solid var(--pg-line);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   /* A pane body that scrolls on its own. overscroll-behavior stops it scrolling the page. */
   .pg-root .pg-scroll {
     overflow: auto;

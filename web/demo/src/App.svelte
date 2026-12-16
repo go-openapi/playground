@@ -167,21 +167,23 @@
     {#snippet start()}
       <div class="files">
         <div class="tree">
+          <div class="pg-pane-head"><span class="pg-label">Tree</span></div>
           <FileTree paths={files.map((f) => f.path)} selected={file.path} marks={fileMarks}
             folded={(d) => d.startsWith('vendor')} onPick={(p) => (active = p)} />
         </div>
-        <div class="pane">
+        <div class="pg-pane">
           <Tabs {tabs} bind:active label="Files" idPrefix="echoplay" />
           <div class="body" role="tabpanel" id="echoplay-panel-{file.path}" aria-labelledby="echoplay-tab-{file.path}">
             {#key file.path}
               <Editor text={file.text} language={go()} label={file.path} {marks} {cursorTo} onChange={edit} />
             {/key}
           </div>
+          <p class="pg-pane-foot pg-mono">{file.path} · {file.text.length} bytes</p>
         </div>
       </div>
     {/snippet}
     {#snippet end()}
-      <div class="pane">
+      <div class="pg-pane">
         {#if !session.settled}
           <Booting progress={session.progress} program="echoplay">
             echoplay, compiled to WebAssembly. Your browser caches it after the first visit.
@@ -219,7 +221,6 @@
 
 <style>
   .shell { display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
-  .pane { display: flex; flex-direction: column; flex: 1; height: 100%; min-height: 0; min-width: 0; }
   .files { display: flex; height: 100%; min-height: 0; }
   .tree { display: flex; flex-direction: column; width: 12rem; flex: none; border-right: 1px solid var(--pg-line); }
   .body { display: flex; flex: 1; min-height: 0; }
