@@ -1,0 +1,15 @@
+name: Dependabot auto-merge
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+
+jobs:
+  dependabot:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: go-openapi/ci-workflows/.github/workflows/auto-merge.yml@c60ec6eaad77eff054015b7c774bdf6d11d35730 # v0.6.8
+    secrets: inherit
